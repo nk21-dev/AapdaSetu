@@ -30,6 +30,9 @@ const SAMPLE_INPUT: CrisisInput = {
   images: [],
 };
 
+const jsonRes = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+
 describe('geminiService caching, fallback, cancellation, and typed errors', () => {
   beforeEach(() => {
     clearGeminiClientState();
@@ -44,19 +47,16 @@ describe('geminiService caching, fallback, cancellation, and typed errors', () =
   it('caches repeated identical analysis requests via in-memory LRU cache', async () => {
     const sample = getDemoSampleAnalysis('en');
     const fetchMock = vi.fn().mockResolvedValue(
-      new Response(
-        JSON.stringify({
-          analysis: sample,
-          meta: {
-            model: 'gemini-4-hydrogen',
-            latencyMs: 420,
-            cacheHit: false,
-            modalitiesUsed: ['text'],
-            isDemo: false,
-          },
-        }),
-        { status: 200 },
-      ),
+      jsonRes({
+        analysis: sample,
+        meta: {
+          model: 'gemini-4-hydrogen',
+          latencyMs: 420,
+          cacheHit: false,
+          modalitiesUsed: ['text'],
+          isDemo: false,
+        },
+      }),
     );
     vi.stubGlobal('fetch', fetchMock);
 
@@ -91,16 +91,24 @@ describe('geminiService caching, fallback, cancellation, and typed errors', () =
     ).rejects.toThrow();
   });
 
-  it('throws typed MissingApiKeyError on 401 and AnalysisRequestError on 429', async () => {
+  it('throws typed MissingApiKeyError on 401 and AnalysisRequestError on 429 or HTML 504/500', async () => {
     vi.stubGlobal(
       'fetch',
       vi
         .fn()
+        .mockResolvedValueOnce(jsonRes({ error: 'MISSING_API_KEY' }, 401))
+        .mockResolvedValueOnce(jsonRes({ error: 'RATE_LIMITED' }, 429))
         .mockResolvedValueOnce(
-          new Response(JSON.stringify({ error: 'MISSING_API_KEY' }), { status: 401 }),
+          new Response('<html>504</html>', {
+            status: 504,
+            headers: { 'Content-Type': 'text/html' },
+          }),
         )
         .mockResolvedValueOnce(
-          new Response(JSON.stringify({ error: 'RATE_LIMITED' }), { status: 429 }),
+          new Response('<html>500</html>', {
+            status: 500,
+            headers: { 'Content-Type': 'text/html' },
+          }),
         ),
     );
 
@@ -108,25 +116,23 @@ describe('geminiService caching, fallback, cancellation, and typed errors', () =
     await expect(
       analyzeCrisisReport({ ...SAMPLE_INPUT, text: 'Another urgent update' }),
     ).rejects.toBeInstanceOf(AnalysisRequestError);
+    await expect(analyzeCrisisReport({ ...SAMPLE_INPUT, text: 'Timeout check' })).rejects.toThrow(
+      /504/i,
+    );
+    await expect(
+      analyzeCrisisReport({ ...SAMPLE_INPUT, text: 'Server HTML error' }),
+    ).rejects.toThrow(/Server error \(500\)/i);
   });
 
   it('supports AbortController cancellation and /api/health checks', async () => {
     const controller = new AbortController();
     controller.abort();
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new DOMException('Aborted', 'AbortError')));
-
     await expect(
       analyzeCrisisReport(SAMPLE_INPUT, { signal: controller.signal }),
     ).rejects.toThrow();
 
-    vi.stubGlobal(
-      'fetch',
-      vi
-        .fn()
-        .mockResolvedValue(
-          new Response(JSON.stringify({ serverKeyConfigured: true }), { status: 200 }),
-        ),
-    );
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonRes({ serverKeyConfigured: true })));
     await expect(fetchGeminiHealth()).resolves.toEqual({ serverKeyConfigured: true });
   });
 });

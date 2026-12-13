@@ -1,14 +1,19 @@
 import { ZodError } from 'zod';
-import { runGeminiTriage } from './geminiRunner';
-import { validateCrisisInput } from './validators';
+import { CrisisInputSchema } from './_crisisSchema.js';
+import { runServerGeminiTriage } from './_geminiRunner.js';
 
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_REQUESTS = 15;
+const SERVER_TIMEOUT_MS = 52_000;
 const ipBuckets = new Map<string, number[]>();
 
 export interface ServerAnalyzeOutcome {
   status: number;
   payload: Record<string, unknown>;
+}
+
+function fail(status: number, code: string, message: string): ServerAnalyzeOutcome {
+  return { status, payload: { error: code, code, message } };
 }
 
 function isRateLimited(ip: string, now: number): boolean {
@@ -20,12 +25,6 @@ function isRateLimited(ip: string, now: number): boolean {
   recent.push(now);
   ipBuckets.set(ip, recent);
   return false;
-}
-
-function resolveGeminiApiKey(headerKey?: string, serverEnvKey?: string): string {
-  const override = headerKey?.trim();
-  if (override) return override;
-  return serverEnvKey?.trim() ?? '';
 }
 
 function classifyUpstreamError(error: unknown, usedSessionOverride: boolean): ServerAnalyzeOutcome {
@@ -42,15 +41,13 @@ function classifyUpstreamError(error: unknown, usedSessionOverride: boolean): Se
     msg.includes('401') ||
     msg.includes('403')
   ) {
-    return {
-      status: 403,
-      payload: {
-        error: 'INVALID_API_KEY',
-        message: usedSessionOverride
-          ? 'Your session API key was rejected (401/403). Open API Settings and click "Use Server Key (Clear Session)".'
-          : 'Gemini API key was rejected (401/403). Check server GEMINI_API_KEY or add a valid session key in API Settings.',
-      },
-    };
+    return fail(
+      403,
+      'INVALID_API_KEY',
+      usedSessionOverride
+        ? 'Your session API key was rejected (401/403). Open API Settings and click "Use Server Key (Clear Session)".'
+        : 'Gemini API key was rejected (401/403). Check server GEMINI_API_KEY or add a valid session key in API Settings.',
+    );
   }
 
   if (
@@ -59,26 +56,26 @@ function classifyUpstreamError(error: unknown, usedSessionOverride: boolean): Se
     msg.includes('resource_exhausted') ||
     msg.includes('quota')
   ) {
-    return {
-      status: 429,
-      payload: {
-        error: 'RATE_LIMITED',
-        message: 'Gemini API rate limit reached (429). Wait a minute or try Sample Output.',
-      },
-    };
+    return fail(
+      429,
+      'RATE_LIMITED',
+      'Gemini API rate limit reached (429). Wait a minute or try Sample Output.',
+    );
   }
 
-  return {
-    status: 502,
-    payload: {
-      error: 'AI_ANALYSIS_FAILED',
-      message: 'Unable to complete crisis analysis right now. Call 112 in immediate danger.',
-    },
-  };
+  if (error instanceof Error && error.name === 'AbortError') {
+    return fail(504, 'SERVER_TIMEOUT', 'Analysis timed out on server (504). Please retry.');
+  }
+
+  return fail(
+    502,
+    'AI_ANALYSIS_FAILED',
+    'Unable to complete crisis analysis right now. Call 112 in immediate danger.',
+  );
 }
 
 /**
- * Shared server-side crisis analysis pipeline used by Vercel `api/analyze.ts` and Vite dev middleware.
+ * Shared Node ESM-safe crisis analysis handler used by `api/analyze.ts` and Vite dev middleware.
  */
 export async function processAnalyzeRequest(params: {
   ip: string;
@@ -87,43 +84,35 @@ export async function processAnalyzeRequest(params: {
   serverEnvKey?: string;
 }): Promise<ServerAnalyzeOutcome> {
   if (isRateLimited(params.ip, Date.now())) {
-    return {
-      status: 429,
-      payload: {
-        error: 'RATE_LIMITED',
-        message: 'Too many requests (429). Please wait a minute and try again.',
-      },
-    };
+    return fail(
+      429,
+      'RATE_LIMITED',
+      'Too many requests (429). Please wait a minute and try again.',
+    );
   }
 
   const usedSessionOverride = Boolean(params.headerKey?.trim());
-  const apiKey = resolveGeminiApiKey(params.headerKey, params.serverEnvKey);
+  const apiKey = params.headerKey?.trim() || params.serverEnvKey?.trim() || '';
   if (!apiKey) {
-    return {
-      status: 401,
-      payload: {
-        error: 'MISSING_API_KEY',
-        message:
-          'No Gemini API key is configured on the server. Add a session key in Settings or try Sample Output.',
-      },
-    };
+    return fail(
+      401,
+      'MISSING_API_KEY',
+      'No Gemini API key is configured on the server. Add a session key in Settings or try Sample Output.',
+    );
   }
 
   let validatedInput;
   try {
-    validatedInput = validateCrisisInput(params.body);
+    validatedInput = CrisisInputSchema.parse(params.body);
   } catch (error) {
     const msg = error instanceof ZodError ? error.issues[0]?.message : 'Invalid request payload.';
-    return {
-      status: 400,
-      payload: { error: 'INVALID_INPUT', message: msg ?? 'Invalid request payload.' },
-    };
+    return fail(400, 'INVALID_INPUT', msg ?? 'Invalid request payload.');
   }
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 32_000);
+  const timeout = setTimeout(() => controller.abort(), SERVER_TIMEOUT_MS);
   try {
-    const result = await runGeminiTriage({
+    const result = await runServerGeminiTriage({
       apiKey,
       input: validatedInput,
       signal: controller.signal,

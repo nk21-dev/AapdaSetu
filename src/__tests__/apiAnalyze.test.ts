@@ -6,8 +6,8 @@ import { getDemoSampleAnalysis } from '../data/demoSampleAnalysis';
 
 const runGeminiTriageMock = vi.fn<(...args: unknown[]) => Promise<unknown>>();
 
-vi.mock('../utils/geminiRunner', () => ({
-  runGeminiTriage: (...args: unknown[]) => runGeminiTriageMock(...args),
+vi.mock('../../api/_geminiRunner.js', () => ({
+  runServerGeminiTriage: (...args: unknown[]) => runGeminiTriageMock(...args),
 }));
 
 function createMockRes() {
@@ -73,6 +73,7 @@ describe('api/analyze Vercel endpoint handler', () => {
 
     const res400 = await callAnalyze({ ip: '10.0.0.3', body: { text: '' } });
     expect(res400.statusCode).toBe(400);
+    expect((await callAnalyze({ ip: '10.0.0.8', body: '{bad-json' })).statusCode).toBe(400);
 
     const sample = getDemoSampleAnalysis('en');
     runGeminiTriageMock.mockResolvedValue({
@@ -86,7 +87,7 @@ describe('api/analyze Vercel endpoint handler', () => {
       },
     });
 
-    const res200 = await callAnalyze({ ip: '10.0.0.4', body: VALID_BODY });
+    const res200 = await callAnalyze({ ip: '10.0.0.4', body: JSON.stringify(VALID_BODY) });
     expect(res200.statusCode).toBe(200);
     expect((res200.body as { analysis: { incidentTitle: string } }).analysis.incidentTitle).toBe(
       sample.incidentTitle,

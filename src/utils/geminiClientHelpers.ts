@@ -41,21 +41,30 @@ export function createTimeoutController(timeoutMs: number, externalSignal?: Abor
  */
 export function throwForAnalyzeError(
   status: number,
-  body: { error?: string; message?: string },
+  body: { error?: string; code?: string; message?: string },
 ): never {
-  if (body.error === 'INVALID_API_KEY' || status === 403) {
+  const errCode = body.error ?? body.code;
+  if (errCode === 'INVALID_API_KEY' || status === 403) {
     throw new AnalysisRequestError(
       body.message ??
         'Gemini API key was rejected (401/403). Clear your session key in API Settings or check server configuration.',
     );
   }
-  if (status === 429 || body.error === 'RATE_LIMITED') {
+  if (status === 429 || errCode === 'RATE_LIMITED') {
     throw new AnalysisRequestError(
       body.message ?? 'Rate limit reached (429). Please wait a minute and try again.',
     );
   }
-  if ([401, 503, 404].includes(status) || body.error === 'MISSING_API_KEY') {
+  if (status === 504 || errCode === 'SERVER_TIMEOUT') {
+    throw new AnalysisRequestError(
+      body.message ?? 'Analysis timed out on server (504) — please retry.',
+    );
+  }
+  if ([401, 503, 404].includes(status) || errCode === 'MISSING_API_KEY') {
     throw new MissingApiKeyError(body.message);
   }
-  throw new AnalysisRequestError(body.message ?? 'Could not reach crisis analysis service.');
+  throw new AnalysisRequestError(
+    body.message ??
+      `Server error (${status || 'network'}) — could not reach crisis analysis service.`,
+  );
 }

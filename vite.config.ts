@@ -45,7 +45,7 @@ async function handleAnalyzeDevRequest(
 ): Promise<void> {
   try {
     const body = await readJsonBody(req);
-    const mod = (await server.ssrLoadModule('/src/utils/analyzeServerHandler.ts')) as {
+    const mod = (await server.ssrLoadModule('/api/_analyzeHandler.ts')) as {
       processAnalyzeRequest: (p: {
         ip: string;
         body: unknown;

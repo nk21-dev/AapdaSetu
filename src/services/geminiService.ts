@@ -12,7 +12,7 @@ import { validateCrisisAnalysisPayload, validateCrisisInput } from '../utils/val
 
 export { AnalysisRequestError, MissingApiKeyError };
 
-const REQUEST_TIMEOUT_MS = 35_000;
+const REQUEST_TIMEOUT_MS = 58_000;
 const responseCache = new LruCache<AnalyzeResponse>(10);
 const inFlightRequests = new Map<string, Promise<AnalyzeResponse>>();
 
@@ -60,8 +60,21 @@ async function executeAnalyzeCall(
     return runGeminiTriage({ apiKey: sessionKey, input, signal });
   }
 
-  const body = (await res.json().catch(() => ({}))) as {
+  const contentType = res.headers.get('content-type') ?? '';
+  if (!res.ok && contentType.includes('text/html')) {
+    if (res.status === 504) {
+      throw new AnalysisRequestError('Analysis timed out on server (504) — please retry.');
+    }
+    throw new AnalysisRequestError(`Server error (${res.status}) — unable to reach analysis API.`);
+  }
+
+  const body = (
+    contentType.includes('application/json') || !contentType.includes('text/html')
+      ? await res.json().catch(() => ({}))
+      : {}
+  ) as {
     error?: string;
+    code?: string;
     message?: string;
     analysis?: unknown;
     meta?: AnalysisMeta;
