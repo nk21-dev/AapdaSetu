@@ -48,6 +48,7 @@ export function buildCrisisCacheKey(input: CrisisInput): string {
     : 'none';
   return JSON.stringify([
     input.language,
+    input.preferredModel,
     input.location?.trim().toLowerCase() ?? '',
     input.text.trim(),
     imageSig,

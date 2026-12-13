@@ -1,5 +1,4 @@
 import type { AnalysisMeta, CrisisAnalysis, CrisisInput } from '../types/crisis';
-import { runGeminiTriage } from '../utils/geminiRunner';
 import { buildCrisisCacheKey, LruCache } from '../utils/lruCache';
 import { clearSessionGeminiKey, getSessionGeminiKey } from '../utils/sessionKeyStore';
 import { validateCrisisAnalysisPayload, validateCrisisInput } from '../utils/validators';
@@ -71,6 +70,7 @@ async function executeAnalyzeCall(
   });
 
   if (res.status === 404 && sessionKey) {
+    const { runGeminiTriage } = await import('../utils/geminiRunner');
     return runGeminiTriage({ apiKey: sessionKey, input, signal });
   }
 

@@ -54,6 +54,16 @@ const SAMPLE_FLOOD_EN: CrisisAnalysis = {
   ],
   recommendedResourceKeys: ['erss_112', 'sdma_1070', 'ndrf_1078', 'ambulance_108'],
   nearbySearchQueries: ['Nearest Relief Camp', 'Government Hospital', 'Police Station'],
+  voiceTranscript: '',
+  visualHazards: [
+    'Floodwater reaching ground-floor doorways and window sills',
+    'Submerged outdoor power lines or meter box near entrance',
+  ],
+  responderQuestions: [
+    'Exact school name, ward number, and nearest dry landmark?',
+    'Total count of children, staff, and anyone needing urgent medical care?',
+    'Is a boat able to approach the main gate or side road?',
+  ],
   sitRepSummary:
     'URGENT SITREP | Flooded School (Ward 4) | 40 children + 4 staff safe on 1st floor | Ground floor waist-deep water, power out, phone 18% | Need boat evacuation via 112 / 1070 / NDRF.',
 };
@@ -108,6 +118,16 @@ const SAMPLE_FLOOD_HI: CrisisAnalysis = {
   ],
   recommendedResourceKeys: ['erss_112', 'sdma_1070', 'ndrf_1078', 'ambulance_108'],
   nearbySearchQueries: ['राहत शिविर (Relief Camp)', 'नजदीकी अस्पताल', 'पुलिस थाना'],
+  voiceTranscript: '',
+  visualHazards: [
+    'भूतल के दरवाज़ों और खिड़कियों के पास तक भरा पानी',
+    'प्रवेश द्वार के पास डूबे हुए बिजली मीटर या तारों का खतरा',
+  ],
+  responderQuestions: [
+    'स्कूल का पूरा नाम, वार्ड नंबर और नज़दीकी सूखी पहचान क्या है?',
+    'कुल कितने बच्चे व कर्मचारी हैं और क्या किसी को तुरंत इलाज चाहिए?',
+    'क्या मुख्य गेट या साइड रोड तक बचाव नाव पहुंच सकती है?',
+  ],
   sitRepSummary:
     'तत्काल स्थिति रिपोर्ट | स्कूल में बाढ़ (वार्ड 4) | 40 बच्चे + 4 शिक्षक पहली मंजिल पर सुरक्षित | बिजली बंद, बैटरी 18% | 112 / 1070 / एनडीआरएफ से बचाव नाव की आवश्यकता।',
 };

@@ -55,11 +55,15 @@ export const AudioAttachmentSchema = z.object({
 });
 export type AudioAttachment = z.infer<typeof AudioAttachmentSchema>;
 
+export const GEMINI_MODELS = ['gemini-4-hydrogen', 'gemini-3.8-flash'] as const;
+export type GeminiModelId = (typeof GEMINI_MODELS)[number];
+
 export const CrisisInputSchema = z
   .object({
     text: z.string().max(5000).default(''),
     location: z.string().max(200).optional(),
     language: z.enum(LANGUAGE_VALUES).default('en'),
+    preferredModel: z.enum(GEMINI_MODELS).default('gemini-4-hydrogen'),
     images: z.array(ImageAttachmentSchema).max(4).default([]),
     audio: AudioAttachmentSchema.optional(),
   })
@@ -92,6 +96,9 @@ export const CrisisAnalysisSchema = z.object({
   safetyWarnings: z.array(z.string().min(1).max(260)).max(6),
   recommendedResourceKeys: z.array(z.string()).max(8),
   nearbySearchQueries: z.array(z.string().min(1).max(120)).max(4),
+  voiceTranscript: z.string().max(1500).default(''),
+  visualHazards: z.array(z.string().min(1).max(240)).max(6).default([]),
+  responderQuestions: z.array(z.string().min(1).max(240)).max(5).default([]),
   sitRepSummary: z.string().min(1).max(1200),
 });
 

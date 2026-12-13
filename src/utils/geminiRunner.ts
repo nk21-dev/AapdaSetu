@@ -43,7 +43,10 @@ export async function runGeminiTriage(params: {
   const startedAt = Date.now();
   const client = new GoogleGenAI({ apiKey });
   const contents = [{ role: 'user', parts: buildGeminiRequestParts(input) }];
-  const models = [PRIMARY_GEMINI_MODEL, FALLBACK_GEMINI_MODEL] as const;
+  const models =
+    input.preferredModel === FALLBACK_GEMINI_MODEL
+      ? ([FALLBACK_GEMINI_MODEL, PRIMARY_GEMINI_MODEL] as const)
+      : ([PRIMARY_GEMINI_MODEL, FALLBACK_GEMINI_MODEL] as const);
 
   let lastError: unknown;
   for (const model of models) {

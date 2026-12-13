@@ -76,6 +76,9 @@ export const CRISIS_RESPONSE_SCHEMA: Schema = {
       items: { type: Type.STRING, enum: [...VERIFIED_RESOURCE_KEYS] },
     },
     nearbySearchQueries: { type: Type.ARRAY, items: { type: Type.STRING } },
+    voiceTranscript: { type: Type.STRING },
+    visualHazards: { type: Type.ARRAY, items: { type: Type.STRING } },
+    responderQuestions: { type: Type.ARRAY, items: { type: Type.STRING } },
     sitRepSummary: { type: Type.STRING },
   },
   required: [
@@ -91,6 +94,9 @@ export const CRISIS_RESPONSE_SCHEMA: Schema = {
     'safetyWarnings',
     'recommendedResourceKeys',
     'nearbySearchQueries',
+    'voiceTranscript',
+    'visualHazards',
+    'responderQuestions',
     'sitRepSummary',
   ],
 };

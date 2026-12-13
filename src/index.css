@@ -8,11 +8,13 @@
 @layer base {
   html {
     font-family: var(--font-sans);
+    background-color: #f7f6f2;
+    color: #18181b;
     scroll-behavior: smooth;
   }
 
   :focus-visible {
-    outline: 3px solid #0f766e;
+    outline: 3px solid #047857;
     outline-offset: 2px;
   }
 }
@@ -27,5 +29,23 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #18181b !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only-sitrep {
+    display: block !important;
+    border: 1px solid #18181b !important;
+    box-shadow: none !important;
+    padding: 1.5rem !important;
+    margin: 0 !important;
+    width: 100% !important;
   }
 }
