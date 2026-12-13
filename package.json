@@ -1,0 +1,61 @@
+{
+  "name": "lifebridge-ai",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "LIFEBridge AI (लाइफब्रिज AI — From Crisis to Action): Multimodal crisis triage, action planning, and verified resource bridge.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit",
+    "knip": "knip",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "check": "npm run typecheck && npm run lint && npm run knip && npm run test && npm run build"
+  },
+  "dependencies": {
+    "@google/genai": "^3.9.0",
+    "lucide-react": "^1.91.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vercel/node": "^40.0.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "@vitest/coverage-v8": "^5.1.2",
+    "axe-core": "^4.14.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "eslint-plugin-react-refresh": "^0.5.0",
+    "globals": "^17.15.0",
+    "jsdom": "^28.0.0",
+    "knip": "^6.55.0",
+    "prettier": "^3.10.2",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2",
+    "vitest-axe": "^0.1.0"
+  },
+  "overrides": {
+    "tar": ">=8.1.8",
+    "@fastify/busboy": ">=3.2.7",
+    "undici": ">=6.29.1",
+    "path-to-regexp": ">=8.0.0",
+    "@vercel/static-config": {
+      "ajv": ">=8.18.0"
+    }
+  }
+}

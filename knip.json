@@ -1,0 +1,14 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": ["src/main.tsx", "api/**/*.ts"],
+  "project": ["src/**/*.{ts,tsx}", "api/**/*.ts"],
+  "ignore": ["src/__tests__/setup.ts"],
+  "ignoreDependencies": [
+    "tailwindcss",
+    "axe-core",
+    "jsdom",
+    "vitest-axe",
+    "@testing-library/jest-dom",
+    "@testing-library/user-event"
+  ]
+}
