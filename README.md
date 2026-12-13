@@ -1,88 +1,397 @@
-# AapdaSetu (आपदासेतु — From Crisis to Action)
+# AapdaSetu (आपदासेतु)
+### From Crisis to Action
 
-**AapdaSetu** converts chaotic, unstructured emergency inputs—hurried texts, scene photos, screenshots, GPS hints, and Hindi/English voice notes—into clear step-by-step action plans, shareable Situation Reports (SitReps), and verified Indian emergency contacts in seconds.
+<p align="center">
+  A multimodal AI-powered crisis triage application designed to turn scattered emergency information into structured, actionable guidance.
+</p>
 
-> **AI Decision-Support & Safety Notice:** AapdaSetu provides structured triage guidance to assist calm decision-making. User-reported facts (headcounts, injuries, locations) are unverified. **In immediate danger, call `112` (ERSS) first and follow local responders.**
-
----
-
-## Problem Statement Alignment ("From Crisis to Action")
-
-| Capability                                     | Implementation in AapdaSetu                                                                                                                                                                                                                                                          |
-| :--------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **1. Multimodal Input Studio**                 | Accepts free-form text (≤ 5,000 chars), up to 4 client-compressed scene photos (`Ctrl+V` screenshot paste, drag/drop, picker), GPS/area hints, and live or uploaded Hindi/English voice notes.                                                                                       |
-| **2. Structured Gemini AI Triage**             | Uses `@google/genai` with `gemini-4-hydrogen` (automatic `gemini-3.8-flash` fallback), strict JSON `responseSchema`, urgency classification (`P0`–`P3`), risk extraction, and responder readiness questions.                                                                         |
-| **3. Interactive Step-by-Step Action Planner** | Organizes actions into **Do First (0–5 min)**, **Next Steps (5–30 min)**, and **Do Not Do** safety warnings with checkable completion progress.                                                                                                                                      |
-| **4. Verified Resource Connection**            | AI outputs category keys (`recommendedResourceKeys`) only; phone numbers (`112`, `108`, `101`, `1070`, `011-1078` NDMA, `+91-9711077372` NDRF, `1098`, `1091`/`181`, `14567`, `14416`) and portals load strictly from audited [verifiedResources.ts](src/data/verifiedResources.ts). |
-| **5. Shareable Situation Reports (SitRep)**    | One-tap **Copy Summary**, **WhatsApp Share** (`https://wa.me`), and clean A4 **Print / Save PDF** reports with clear location provenance.                                                                                                                                            |
-| **6. English + Hindi Bilingual Support**       | Native **EN                                                                                                                                                                                                                                                                          | हिंदी** UI, demo scenarios, triage output, SitRep, and Web Speech API (`en-IN` / `hi-IN`) **Read Aloud** voice guidance. |
+<p align="center">
+  <a href="https://life-bridge-ai-three.vercel.app">Live Application</a> ·
+  <a href="https://github.com/nk21-dev/LIFEBridge-AI">Source Code</a>
+</p>
 
 ---
 
-## System Architecture
+## 01. Overview
+
+During an emergency, information rarely arrives in a structured format. People share incomplete messages, photographs, voice notes, and location details, often in different languages.
+
+**AapdaSetu** brings these inputs together and helps turn them into:
+
+- Structured AI-assisted risk assessments.
+- Prioritized emergency action plans.
+- Verified Indian emergency contacts.
+- Shareable situation reports.
+- Guidance in English and Hindi.
+
+The central engineering principle is:
+
+> **AI analyzes. Code verifies. People make the decisions.**
+
+---
+
+## 02. System Architecture
+
+The application follows a client-server architecture. The frontend handles user interaction and media preparation, while serverless API endpoints process requests and communicate with Gemini.
+
+```mermaid
+flowchart TB
+    subgraph CLIENT["CLIENT LAYER"]
+        USER["User"]
+        UI["React 19 + TypeScript"]
+        DASH["Crisis Dashboard"]
+        INPUT["Text / Photos / Audio / GPS"]
+        PRE["Media Preparation"]
+        USER --> UI
+        UI --> DASH
+        DASH --> INPUT
+        INPUT --> PRE
+    end
+
+    subgraph SERVER["SERVERLESS BACKEND - VERCEL"]
+        API["POST /api/analyze"]
+        RATE["Request Controls"]
+        VALIDATE["Zod Input Validation"]
+        PROMPT["Prompt Construction"]
+        MODEL["Gemini Integration"]
+        OUTPUT["Output Validation"]
+        API --> RATE --> VALIDATE --> PROMPT --> MODEL --> OUTPUT
+    end
+
+    subgraph TRUST["TRUST AND RESOURCE LAYER"]
+        RESOLVER["Verified Resource Resolver"]
+        DIRECTORY[("Audited TypeScript Directory")]
+        RESPONSE["Structured Response"]
+        RESOLVER --> DIRECTORY
+        DIRECTORY --> RESPONSE
+    end
+
+    subgraph EXTERNAL["EXTERNAL SERVICE"]
+        GEMINI["Google Gemini API"]
+    end
+
+    PRE -->|"HTTPS JSON / Media Payload"| API
+    MODEL <-->|"Model Request / Response"| GEMINI
+    OUTPUT --> RESOLVER
+    RESPONSE -->|"Triage + Actions + Resources"| UI
+
+    classDef client fill:#172554,stroke:#60A5FA,color:#fff
+    classDef server fill:#312E81,stroke:#A78BFA,color:#fff
+    classDef trust fill:#064E3B,stroke:#34D399,color:#fff
+    classDef external fill:#78350F,stroke:#FBBF24,color:#fff
+
+    class USER,UI,DASH,INPUT,PRE client
+    class API,RATE,VALIDATE,PROMPT,MODEL,OUTPUT server
+    class RESOLVER,DIRECTORY,RESPONSE trust
+    class GEMINI external
+```
+
+---
+
+## 03. Emergency Request Lifecycle
+
+This diagram explains how an emergency report moves through the application, from initial input to the final situation report.
+
+```mermaid
+flowchart TD
+    A([Emergency Report]) --> B["Collect User Inputs"]
+    B --> C{"Available Inputs?"}
+
+    C -->|"Text"| D["Text Processing"]
+    C -->|"Photos"| E["Image Preparation"]
+    C -->|"Voice"| F["Audio / Transcription"]
+    C -->|"Location"| G["Location Handling"]
+
+    D --> H["Prepare Analysis Request"]
+    E --> H
+    F --> H
+    G --> H
+
+    H --> I["Send Request to Serverless API"]
+    I --> J["Validate Request with Zod"]
+    J --> K["Construct Gemini Prompt"]
+    K --> L["Gemini Analysis"]
+
+    L --> M["Validate Structured Model Output"]
+    M --> N["Resolve Verified Resource Keys"]
+    N --> O["Build Final Crisis Response"]
+
+    O --> P["Risk Assessment"]
+    O --> Q["Do First / Next Steps"]
+    O --> R["Do Not Do Warnings"]
+    O --> S["Emergency Contacts"]
+    O --> T["Situation Report"]
+
+    P --> U([Display Results])
+    Q --> U
+    R --> U
+    S --> U
+    T --> U
+```
+
+### Processing stages
+
+| Stage | Responsibility |
+|---|---|
+| Input collection | Accept emergency details in multiple formats. |
+| Preparation | Process images, audio, and location information. |
+| API validation | Validate incoming data before analysis. |
+| AI analysis | Use Gemini to interpret the supplied information. |
+| Output validation | Check the structure and validity of the model response. |
+| Resource resolution | Map resource category keys to the application's verified directory. |
+| Response generation | Present the triage, action plan, contacts, and report. |
+
+---
+
+## 04. Trust Architecture: AI vs Verified Data
+
+One of the most important design decisions in AapdaSetu is separating AI-generated analysis from emergency contact information.
+
+The model should not invent emergency phone numbers.
+
+```mermaid
+flowchart TB
+    INPUT["Emergency Report"] --> AI["Gemini Analysis"]
+
+    subgraph AI_LAYER["AI ANALYSIS"]
+        AI --> TRIAGE["Risk Assessment"]
+        AI --> ACTION["Recommended Actions"]
+        AI --> KEYS["Resource Category Keys"]
+    end
+
+    subgraph VERIFIED_LAYER["APPLICATION-CONTROLLED RESOURCES"]
+        KEYS --> LOOKUP["Resource Key Resolver"]
+        LOOKUP --> DIRECTORY[("Audited TypeScript Directory")]
+        DIRECTORY --> CONTACTS["Verified Contact Records"]
+    end
+
+    TRIAGE --> RESULT["Final Structured Response"]
+    ACTION --> RESULT
+    CONTACTS --> RESULT
+
+    RESULT --> USER["User Interface"]
+
+    classDef ai fill:#312E81,stroke:#A78BFA,color:#fff
+    classDef verified fill:#064E3B,stroke:#34D399,color:#fff
+    classDef result fill:#172554,stroke:#60A5FA,color:#fff
+
+    class AI,TRIAGE,ACTION,KEYS ai
+    class LOOKUP,DIRECTORY,CONTACTS verified
+    class RESULT,USER result
+```
+
+### Why this matters
+
+- Gemini handles interpretation and decision-support guidance.
+- Emergency contact numbers are maintained in application code.
+- Resource category keys connect AI analysis to known directory entries.
+- User-reported details are distinguished from verified information.
+- Triage levels are decision-support labels, not official emergency dispatch classifications.
+
+### Emergency resources
+
+The application maintains an audited directory of Indian emergency resources, including:
+
+| Service | Number |
+|---|---:|
+| Emergency Response | 112 |
+| Ambulance | 108 |
+| Fire | 101 |
+| State Disaster Control Room | 1070 |
+| District Emergency Operations Centre | 1077 |
+| NDMA | 011-1078 |
+| NDRF | +91-9711077372 |
+| Child Helpline | 1098 |
+
+Refer to official government sources for current contact details before relying on them.
+
+---
+
+## 05. Deployment Architecture
+
+AapdaSetu uses Vercel for hosting the frontend and serverless API functionality. Gemini requests are made from the backend so that the API key is not exposed in the browser bundle.
+
+```mermaid
+flowchart TB
+    BROWSER["User Browser"]
+    subgraph VERCEL["VERCEL DEPLOYMENT"]
+        FRONTEND["React Frontend"]
+        API["Serverless API"]
+        ENV["Environment Variables"]
+    end
+
+    GEMINI["Google Gemini API"]
+    DIRECTORY[("Verified Resource Directory")]
+
+    BROWSER -->|"HTTPS"| FRONTEND
+    FRONTEND -->|"POST /api/analyze"| API
+    ENV -.->|"GEMINI_API_KEY"| API
+    API <-->|"Authenticated API Request"| GEMINI
+    API --> DIRECTORY
+    DIRECTORY --> API
+    API -->|"Structured JSON Response"| FRONTEND
+    FRONTEND --> BROWSER
+```
+
+### Deployment responsibilities
+
+| Component | Responsibility |
+|---|---|
+| Vercel frontend | Serves the React application. |
+| Serverless API | Handles analysis requests and backend validation. |
+| Environment variables | Stores server-side API credentials. |
+| Gemini API | Provides multimodal AI analysis. |
+| Resource directory | Supplies application-controlled emergency contacts. |
+
+---
+
+## 06. Technology Stack
 
 ```mermaid
 flowchart LR
-  Input["Multimodal Intake\nText + Photos (<=4) + Voice + GPS"] --> ValidateClient["Zod + Canvas Compression\n(src/utils/imageProcessor.ts)"]
-  ValidateClient --> CacheCheck["In-Memory LRU Cache\n+ AbortController"]
-  CacheCheck -->|"POST /api/analyze"| ServerGuard["Server Endpoint (api/analyze.ts)\nRate Limit + Zod + <untrusted_user_report>"]
-  ServerGuard --> PrimaryModel["Gemini Primary\ngemini-4-hydrogen"]
-  PrimaryModel -->|"Fallback on failure"| FallbackModel["Gemini Fallback\ngemini-3.8-flash"]
-  PrimaryModel --> OutputZod["Strict Output Zod Guard\nDrops Unknown Resource Keys"]
-  FallbackModel --> OutputZod
-  OutputZod --> Directory["Audited Official Directory\n(verifiedResources.ts)"]
-  Directory --> UI["Action Plan + Verified 1-Tap Helplines\n+ WhatsApp / Print SitRep"]
+    subgraph FRONTEND["Frontend"]
+        REACT["React 19"]
+        TS["TypeScript"]
+        VITE["Vite"]
+        TAILWIND["Tailwind CSS"]
+    end
+
+    subgraph BACKEND["Backend"]
+        VERCEL["Vercel Functions"]
+        ZOD["Zod"]
+    end
+
+    subgraph AI["AI"]
+        GENAI["@google/genai"]
+        GEMINI["Google Gemini"]
+    end
+
+    subgraph QUALITY["Quality"]
+        VITEST["Vitest"]
+        RTL["Testing Library"]
+        AXE["vitest-axe"]
+        CI["GitHub Actions"]
+    end
+
+    REACT --> VERCEL
+    TS --> ZOD
+    VERCEL --> GENAI
+    GENAI --> GEMINI
+    VITEST --> RTL
+    RTL --> AXE
+    AXE --> CI
 ```
 
-For file-level design details, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+| Area | Technologies |
+|---|---|
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS |
+| Backend | Vercel Serverless Functions |
+| AI Integration | Google Gemini, `@google/genai` |
+| Validation | Zod |
+| Testing | Vitest, React Testing Library, vitest-axe |
+| Code Quality | ESLint, Prettier, Knip |
+| CI/CD | GitHub Actions |
+| Hosting | Vercel |
 
 ---
 
-## Security & Anti-Hallucination Highlights
+## 07. Security and Reliability
 
-- **Server-Side Key Protection:** Production deployments on Vercel read `GEMINI_API_KEY` inside serverless `api/analyze.ts` (never bundled in client JavaScript). An optional user-entered override key lives in `sessionStorage` / React memory only.
-- **Zero Fabricated Contacts:** Gemini never writes phone numbers or URLs into the directory—only verified keys mapped to `src/data/verifiedResources.ts` with allowlisted `https:` / `tel:` links via `isSafeHref()`.
-- **Prompt-Injection Defense:** Untrusted user reports are wrapped inside `<untrusted_user_report>...</untrusted_user_report>` with embedded closing tags neutralized (`wrapUntrustedUserText()`).
-- **Strict Security Headers:** Configured in `vercel.json` (`Content-Security-Policy` without `'unsafe-inline'` scripts, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`).
+AapdaSetu includes application-level safeguards intended to improve reliability when handling untrusted emergency reports.
+
+- Server-side Gemini API key management.
+- Input and output validation using Zod.
+- Prompt-injection delimiters for user-submitted content.
+- Request cancellation using `AbortController`.
+- Duplicate-request protection.
+- In-memory LRU caching.
+- Per-IP rate limiting.
+- Security headers and URL scheme restrictions.
 
 ---
 
-## Local Development Setup
+## 08. Testing and Verification
+
+The project includes automated tests and continuous integration checks.
+
+Previously recorded results:
+
+| Check | Recorded Result |
+|---|---|
+| Line coverage | Approximately 93% |
+| Accessibility axe violations | 0 in tested suite |
+| npm audit vulnerabilities | 0 at last audit |
+| Type checking | Passed in recorded verification |
+| Production build | Passed in recorded verification |
+
+These are recorded project results, not a guarantee of future builds or production behavior.
+
+---
+
+## 09. Local Development
+
+### Prerequisites
+
+- Node.js
+- npm
+- Google AI Studio API key
+
+### Installation
 
 ```bash
-# 1. Install dependencies
+git clone https://github.com/nk21-dev/LIFEBridge-AI.git
+cd LIFEBridge-AI
 npm install
+```
 
-# 2. Configure local server-side Gemini API key (optional; Demo mode works without a key)
-cp .env.example .env
-# Edit .env and set GEMINI_API_KEY=your_key_here
+### Environment configuration
 
-# 3. Start Vite dev server (includes local /api/health & /api/analyze middleware)
+Create a `.env` file in the project root:
+
+```env
+GEMINI_API_KEY=your_google_ai_studio_api_key
+```
+
+Do not commit your environment file or expose your API key in frontend code.
+
+### Run locally
+
+```bash
 npm run dev
 ```
 
-### Verification Commands
+### Run checks
 
 ```bash
-npm run typecheck      # Strict TypeScript check (strict + noUncheckedIndexedAccess)
-npm run lint           # Type-aware ESLint (recommendedTypeChecked)
-npm run knip           # Dead-code, unused exports, and unused dependency gate
-npm run test:coverage  # Vitest + React Testing Library + vitest-axe WCAG checks
-npm run build          # Production Vite build
-npm run check          # Full CI gate: typecheck && lint && knip && test && build
+npm run check
+npm run test:coverage
 ```
 
 ---
 
-## One-Click Vercel Deployment
+## 10. Future Development
 
-1. Push the repository to GitHub (`main` branch).
-2. Import the repository into [Vercel](https://vercel.com/new) (Vite + Serverless `api/` detected automatically).
-3. Add **`GEMINI_API_KEY`** under **Project Settings → Environment Variables**.
-4. Deploy—all SPA routes (`/` landing page and `/dashboard` command center) and `/api/analyze` + `/api/health` functions work out of the box.
+- Expand the verified emergency resource directory.
+- Improve triage quality across more emergency scenarios.
+- Add additional Indian languages.
+- Improve voice-based interaction and guidance.
+- Enhance location-aware emergency resource discovery.
+- Continue improving accessibility and reliability.
 
 ---
 
-## License
+## 11. Safety Disclaimer
 
-Released under the [MIT License](LICENSE).
+AapdaSetu provides AI-generated decision-support guidance based on user-submitted information. It is not an official emergency dispatch system and cannot independently verify on-ground conditions.
+
+It does not replace emergency services, trained responders, or professional medical advice.
+
+**In an immediate life-threatening emergency in India, contact 112 first.**
+
+---
+
+<p align="center">
+  <strong>AapdaSetu — From Crisis to Action.</strong>
+  <br/>
+  Built to make emergency information easier to understand and act upon.
+</p>
