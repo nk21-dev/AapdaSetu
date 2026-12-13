@@ -22,14 +22,13 @@ export const VERIFIED_RESOURCE_KEYS = [
   'feeding_india',
 ] as const;
 
-export type VerifiedResourceKey = (typeof VERIFIED_RESOURCE_KEYS)[number];
-export type Language = 'en' | 'hi';
+export const SERVER_GEMINI_MODELS = [
+  'gemini-4-hydrogen',
+  'gemini-3.8-flash',
+  'gemini-3.5-flash-lite',
+] as const;
 
-const ALLOWED_RESOURCE_KEY_SET = new Set<string>(VERIFIED_RESOURCE_KEYS);
-const UNVERIFIED_TEXT_NOTE_EN =
-  'Text-only report: headcount, injuries, location, and hazards are user-reported and unverified.';
-const UNVERIFIED_TEXT_NOTE_HI =
-  'केवल लिखित रिपोर्ट: संख्या, चोट, स्थान और खतरे उपयोगकर्ता द्वारा बताए गए हैं और सत्यापित नहीं हैं।';
+export type Language = 'en' | 'hi';
 
 const ImageAttachmentSchema = z.object({
   mimeType: z.enum(['image/jpeg', 'image/png', 'image/webp']),
@@ -48,9 +47,13 @@ const AudioAttachmentSchema = z.object({
 export const CrisisInputSchema = z
   .object({
     text: z.string().max(5000, 'Please keep the crisis description under 5,000 characters.'),
-    location: z.string().max(200).optional(),
+    location: z
+      .string()
+      .max(200)
+      .nullish()
+      .transform((v) => v ?? undefined),
     language: z.enum(['en', 'hi']).default('en'),
-    preferredModel: z.enum(['gemini-4-hydrogen', 'gemini-3.8-flash']).default('gemini-4-hydrogen'),
+    preferredModel: z.enum(SERVER_GEMINI_MODELS).default('gemini-4-hydrogen'),
     images: z.array(ImageAttachmentSchema).max(4).default([]),
     audio: AudioAttachmentSchema.optional(),
   })
@@ -59,46 +62,6 @@ export const CrisisInputSchema = z
   });
 
 export type CrisisInput = z.infer<typeof CrisisInputSchema>;
-
-const ActionStepSchema = z.object({
-  id: z.string().min(1).max(40),
-  priority: z.enum(['immediate', 'next', 'prepare']),
-  instruction: z.string().min(1).max(320),
-  rationale: z.string().min(1).max(260),
-  timeframe: z.string().min(1).max(60),
-  completed: z.boolean().default(false),
-});
-
-export const CrisisAnalysisSchema = z.object({
-  incidentTitle: z.string().min(1).max(160),
-  crisisCategory: z.enum([
-    'flood',
-    'medical',
-    'fire',
-    'accident',
-    'missing_person',
-    'safety',
-    'food_shelter',
-    'disaster',
-    'other',
-  ]),
-  severity: z.enum(['critical', 'high', 'moderate', 'low']),
-  confidenceNote: z.string().min(1).max(260),
-  summary: z.string().min(1).max(600),
-  immediateDanger: z.string().min(1).max(300),
-  extractedLocation: z.string().max(200).default(''),
-  affectedPeople: z.string().max(160).default(''),
-  actionSteps: z.array(ActionStepSchema).min(1).max(8),
-  safetyWarnings: z.array(z.string().min(1).max(240)).max(6).default([]),
-  recommendedResourceKeys: z.array(z.string()).max(6).default([]),
-  nearbySearchQueries: z.array(z.string().min(1).max(120)).max(4).default([]),
-  voiceTranscript: z.string().max(1000).default(''),
-  visualHazards: z.array(z.string().min(1).max(200)).max(6).default([]),
-  responderQuestions: z.array(z.string().min(1).max(200)).max(5).default([]),
-  sitRepSummary: z.string().min(1).max(700),
-});
-
-export type CrisisAnalysis = z.infer<typeof CrisisAnalysisSchema>;
 
 export interface AnalysisMeta {
   model: string;
@@ -118,29 +81,4 @@ export function wrapUntrustedUserText(text: string): string {
       match.startsWith('</') ? '[escaped_closing_report_tag]' : '[escaped_opening_report_tag]',
     );
   return `<untrusted_user_report>\n${escaped}\n</untrusted_user_report>`;
-}
-
-/**
- * Validates raw Gemini JSON with Zod, appends text-only uncertainty notice, and drops invalid keys.
- */
-export function validateServerCrisisAnalysis(
-  raw: unknown,
-  options: { textOnly: boolean; language: Language },
-): CrisisAnalysis {
-  const parsed = CrisisAnalysisSchema.parse(raw);
-  const seen = new Set<string>();
-  const verifiedKeys = parsed.recommendedResourceKeys
-    .map((k) => k.trim())
-    .filter((k) => ALLOWED_RESOURCE_KEY_SET.has(k) && !seen.has(k) && Boolean(seen.add(k)));
-
-  let confidenceNote = parsed.confidenceNote;
-  if (
-    options.textOnly &&
-    !confidenceNote.toLowerCase().includes('unverified') &&
-    !confidenceNote.includes('सत्यापित नहीं')
-  ) {
-    const prefix = options.language === 'hi' ? UNVERIFIED_TEXT_NOTE_HI : UNVERIFIED_TEXT_NOTE_EN;
-    confidenceNote = `${prefix} ${confidenceNote}`.slice(0, 260);
-  }
-  return { ...parsed, confidenceNote, recommendedResourceKeys: verifiedKeys };
 }

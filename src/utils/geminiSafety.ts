@@ -1,8 +1,5 @@
 import { HarmBlockThreshold, HarmCategory, type SafetySetting } from '@google/genai';
 
-export const PRIMARY_GEMINI_MODEL = 'gemini-4-hydrogen';
-export const FALLBACK_GEMINI_MODEL = 'gemini-3.8-flash';
-
 export const GEMINI_SAFETY_SETTINGS: SafetySetting[] = [
   {
     category: HarmCategory.HARM_CATEGORY_HARASSMENT,

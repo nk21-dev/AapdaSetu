@@ -4,7 +4,7 @@ import { runServerGeminiTriage } from './_geminiRunner.js';
 
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_REQUESTS = 15;
-const SERVER_TIMEOUT_MS = 52_000;
+const SERVER_TIMEOUT_MS = 54_000;
 const ipBuckets = new Map<string, number[]>();
 
 export interface ServerAnalyzeOutcome {
@@ -42,11 +42,11 @@ function classifyUpstreamError(error: unknown, usedSessionOverride: boolean): Se
     msg.includes('403')
   ) {
     return fail(
-      403,
+      401,
       'INVALID_API_KEY',
       usedSessionOverride
-        ? 'Your session API key was rejected (401/403). Open API Settings and click "Use Server Key (Clear Session)".'
-        : 'Gemini API key was rejected (401/403). Check server GEMINI_API_KEY or add a valid session key in API Settings.',
+        ? 'Your session API key was rejected (401). Open API Settings and click "Use Server Key (Clear Session)".'
+        : 'Gemini API key was rejected (401). Check server GEMINI_API_KEY or add a valid session key in API Settings.',
     );
   }
 
@@ -59,7 +59,7 @@ function classifyUpstreamError(error: unknown, usedSessionOverride: boolean): Se
     return fail(
       429,
       'RATE_LIMITED',
-      'Gemini API rate limit reached (429). Wait a minute or try Sample Output.',
+      'Gemini free-tier quota limit reached. Wait a moment or add your own key in Settings.',
     );
   }
 

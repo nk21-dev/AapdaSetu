@@ -71,7 +71,12 @@ export function SessionKeyForm({
         >
           {GEMINI_MODELS.map((model) => (
             <option key={model} value={model}>
-              {model} {model === 'gemini-4-hydrogen' ? '(Recommended)' : '(Fast Fallback)'}
+              {model}{' '}
+              {model === 'gemini-4-hydrogen'
+                ? '(Recommended)'
+                : model === 'gemini-3.8-flash'
+                  ? '(Fallback 1)'
+                  : '(Fast Fallback 2)'}
             </option>
           ))}
         </select>

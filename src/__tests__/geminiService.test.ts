@@ -75,17 +75,18 @@ describe('geminiService caching, fallback, cancellation, and typed errors', () =
     const sample = getDemoSampleAnalysis('en');
     generateContentMock
       .mockRejectedValueOnce(new Error('Primary model temporarily unavailable'))
+      .mockRejectedValueOnce(new Error('Secondary model busy'))
       .mockResolvedValueOnce({ text: JSON.stringify(sample) });
 
     const res = await analyzeCrisisReport(SAMPLE_INPUT);
-    expect(res.meta.model).toBe('gemini-3.8-flash');
-    expect(generateContentMock).toHaveBeenCalledTimes(2);
+    expect(res.meta.model).toBe('gemini-3.5-flash-lite');
+    expect(generateContentMock).toHaveBeenCalledTimes(3);
 
     generateContentMock.mockResolvedValueOnce({ text: '' });
     await expect(
       analyzeCrisisReport({
         ...SAMPLE_INPUT,
-        preferredModel: 'gemini-3.8-flash',
+        preferredModel: 'gemini-3.5-flash-lite',
         text: 'Empty check',
       }),
     ).rejects.toThrow();

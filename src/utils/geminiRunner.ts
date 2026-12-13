@@ -1,10 +1,11 @@
 import { GoogleGenAI } from '@google/genai';
-import type { AnalysisMeta, CrisisAnalysis, CrisisInput } from '../types/crisis';
 import {
-  FALLBACK_GEMINI_MODEL,
-  GEMINI_SAFETY_SETTINGS,
-  PRIMARY_GEMINI_MODEL,
-} from './geminiSafety';
+  GEMINI_MODELS,
+  type AnalysisMeta,
+  type CrisisAnalysis,
+  type CrisisInput,
+} from '../types/crisis';
+import { GEMINI_SAFETY_SETTINGS } from './geminiSafety';
 import {
   buildGeminiRequestParts,
   buildSystemInstruction,
@@ -32,9 +33,16 @@ function isAbortError(error: unknown): boolean {
   );
 }
 
+function stripJsonFence(raw: string): string {
+  return raw
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/, '');
+}
+
 /**
- * Executes structured crisis triage against Gemini with automatic model fallback
- * (`gemini-4-hydrogen` -> `gemini-3.8-flash`) and strict Zod output validation.
+ * Executes client-side fallback triage with `gemini-4-hydrogen` -> `gemini-3.8-flash` -> `gemini-3.5-flash-lite`
+ * using a 4096-token budget and strict Zod output validation.
  */
 export async function runGeminiTriage(params: {
   apiKey: string;
@@ -45,10 +53,10 @@ export async function runGeminiTriage(params: {
   const startedAt = Date.now();
   const client = new GoogleGenAI({ apiKey });
   const contents = [{ role: 'user', parts: buildGeminiRequestParts(input) }];
-  const models =
-    input.preferredModel === FALLBACK_GEMINI_MODEL
-      ? ([FALLBACK_GEMINI_MODEL, PRIMARY_GEMINI_MODEL] as const)
-      : ([PRIMARY_GEMINI_MODEL, FALLBACK_GEMINI_MODEL] as const);
+  const models = [
+    input.preferredModel,
+    ...GEMINI_MODELS.filter((m) => m !== input.preferredModel),
+  ] as const;
 
   let lastError: unknown;
   for (const model of models) {
@@ -65,18 +73,16 @@ export async function runGeminiTriage(params: {
           responseSchema: CRISIS_RESPONSE_SCHEMA,
           safetySettings: GEMINI_SAFETY_SETTINGS,
           temperature: 0.2,
-          maxOutputTokens: 2048,
+          maxOutputTokens: 4096,
           abortSignal: signal,
         },
       });
-      const rawText = response.text;
-      if (!rawText) {
-        throw new Error('Empty response received from Gemini.');
+      if (!response.text) {
+        throw new Error(`Empty response received from ${model}.`);
       }
-      const parsedJson: unknown = JSON.parse(rawText);
-      const textOnly = input.images.length === 0 && !input.audio;
+      const parsedJson: unknown = JSON.parse(stripJsonFence(response.text));
       const analysis = validateCrisisAnalysisPayload(parsedJson, {
-        textOnly,
+        textOnly: input.images.length === 0 && !input.audio,
         language: input.language,
       });
       return {

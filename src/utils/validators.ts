@@ -91,7 +91,7 @@ export function validateCrisisAnalysisPayload(
       !confidenceNote.toLowerCase().includes('unverified') &&
       !confidenceNote.includes('सत्यापित नहीं')
     ) {
-      confidenceNote = `${requiredNote} ${confidenceNote}`.slice(0, 260);
+      confidenceNote = `${requiredNote} ${confidenceNote}`.slice(0, 450);
     }
   }
 

@@ -102,17 +102,19 @@ describe('api/analyze Vercel endpoint handler', () => {
     runGeminiTriageMock.mockRejectedValueOnce(
       Object.assign(new Error('API_KEY_INVALID'), { status: 403 }),
     );
-    const res403 = await callAnalyze({
+    const res401Auth = await callAnalyze({
       ip: '10.0.0.5',
       headers: { 'x-gemini-api-key': 'bad-placeholder' },
       body: VALID_BODY,
     });
-    expect(res403.statusCode).toBe(403);
+    expect(res401Auth.statusCode).toBe(401);
 
     runGeminiTriageMock.mockRejectedValueOnce(
       Object.assign(new Error('RESOURCE_EXHAUSTED'), { status: 429 }),
     );
-    expect((await callAnalyze({ ip: '10.0.0.6', body: VALID_BODY })).statusCode).toBe(429);
+    const res429 = await callAnalyze({ ip: '10.0.0.6', body: VALID_BODY });
+    expect(res429.statusCode).toBe(429);
+    expect((res429.body as { message: string }).message).toContain('quota limit');
 
     runGeminiTriageMock.mockRejectedValueOnce(new Error('Network reset'));
     expect((await callAnalyze({ ip: '10.0.0.7', body: VALID_BODY })).statusCode).toBe(502);

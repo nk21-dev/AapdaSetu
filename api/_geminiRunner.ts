@@ -1,18 +1,11 @@
 import { GoogleGenAI, HarmBlockThreshold, HarmCategory, type SafetySetting } from '@google/genai';
-import {
-  validateServerCrisisAnalysis,
-  type AnalysisMeta,
-  type CrisisAnalysis,
-  type CrisisInput,
-} from './_crisisSchema.js';
+import { validateServerCrisisAnalysis, type CrisisAnalysis } from './_analysisSchema.js';
+import { SERVER_GEMINI_MODELS, type AnalysisMeta, type CrisisInput } from './_crisisSchema.js';
 import {
   buildServerRequestParts,
   buildServerSystemInstruction,
   CRISIS_RESPONSE_SCHEMA,
 } from './_promptBuilder.js';
-
-const PRIMARY_MODEL = 'gemini-4-hydrogen';
-const FALLBACK_MODEL = 'gemini-3.8-flash';
 
 const SAFETY_SETTINGS: SafetySetting[] = [
   {
@@ -33,20 +26,46 @@ const SAFETY_SETTINGS: SafetySetting[] = [
   },
 ];
 
-function getModalitiesUsed(input: CrisisInput): AnalysisMeta['modalitiesUsed'] {
-  const modalities: AnalysisMeta['modalitiesUsed'] = [];
-  if (input.text.trim().length > 0) modalities.push('text');
-  if (input.images.length > 0) modalities.push('image');
-  if (input.audio) modalities.push('audio');
-  return modalities;
+function buildModelChain(preferred: CrisisInput['preferredModel']): readonly string[] {
+  return [preferred, ...SERVER_GEMINI_MODELS.filter((m) => m !== preferred)];
 }
 
-function isAbortError(error: unknown): boolean {
-  return error instanceof Error && error.name === 'AbortError';
+function stripJsonFence(raw: string): string {
+  return raw
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/, '');
+}
+
+function isAuthError(error: unknown): boolean {
+  const msg = error instanceof Error ? error.message.toLowerCase() : '';
+  const status =
+    typeof error === 'object' && error !== null && 'status' in error ? Number(error.status) : 0;
+  return (
+    status === 401 ||
+    status === 403 ||
+    msg.includes('api_key_invalid') ||
+    msg.includes('api key not valid')
+  );
+}
+
+function createAttemptSignal(outer: AbortSignal | undefined, timeoutMs: number) {
+  const ctrl = new AbortController();
+  const onAbort = () => ctrl.abort();
+  outer?.addEventListener('abort', onAbort, { once: true });
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  return {
+    signal: ctrl.signal,
+    cleanup: () => {
+      clearTimeout(timer);
+      outer?.removeEventListener('abort', onAbort);
+    },
+  };
 }
 
 /**
- * Executes server-side Gemini multimodal triage with automatic fallback and Zod validation.
+ * Executes server-side Gemini triage (`gemini-4-hydrogen` -> `gemini-3.8-flash` -> `gemini-3.5-flash-lite`)
+ * with 4096-token budget, per-attempt timeout protection, and strict Zod output validation.
  */
 export async function runServerGeminiTriage(params: {
   apiKey: string;
@@ -57,16 +76,22 @@ export async function runServerGeminiTriage(params: {
   const startedAt = Date.now();
   const client = new GoogleGenAI({ apiKey });
   const contents = [{ role: 'user', parts: buildServerRequestParts(input) }];
-  const models =
-    input.preferredModel === FALLBACK_MODEL
-      ? ([FALLBACK_MODEL, PRIMARY_MODEL] as const)
-      : ([PRIMARY_MODEL, FALLBACK_MODEL] as const);
+  const models = buildModelChain(input.preferredModel);
+  const modalitiesUsed: AnalysisMeta['modalitiesUsed'] = [
+    ...(input.text.trim() ? (['text'] as const) : []),
+    ...(input.images.length > 0 ? (['image'] as const) : []),
+    ...(input.audio ? (['audio'] as const) : []),
+  ];
 
   let lastError: unknown;
-  for (const model of models) {
+  for (let i = 0; i < models.length; i++) {
+    const model = models[i];
+    if (!model) continue;
     if (signal?.aborted) {
       throw new DOMException('Analysis request was cancelled.', 'AbortError');
     }
+    const perModelTimeout = i === 0 ? 25_000 : i === 1 ? 16_000 : 12_000;
+    const attempt = createAttemptSignal(signal, perModelTimeout);
     try {
       const response = await client.models.generateContent({
         model,
@@ -77,14 +102,14 @@ export async function runServerGeminiTriage(params: {
           responseSchema: CRISIS_RESPONSE_SCHEMA,
           safetySettings: SAFETY_SETTINGS,
           temperature: 0.2,
-          maxOutputTokens: 2048,
-          abortSignal: signal,
+          maxOutputTokens: 4096,
+          abortSignal: attempt.signal,
         },
       });
       if (!response.text) {
-        throw new Error('Empty response received from Gemini.');
+        throw new Error(`Empty response received from ${model}.`);
       }
-      const parsedJson: unknown = JSON.parse(response.text);
+      const parsedJson: unknown = JSON.parse(stripJsonFence(response.text));
       const analysis = validateServerCrisisAnalysis(parsedJson, {
         textOnly: input.images.length === 0 && !input.audio,
         language: input.language,
@@ -95,15 +120,17 @@ export async function runServerGeminiTriage(params: {
           model,
           latencyMs: Math.max(1, Date.now() - startedAt),
           cacheHit: false,
-          modalitiesUsed: getModalitiesUsed(input),
+          modalitiesUsed,
           isDemo: false,
         },
       };
     } catch (error) {
-      if (isAbortError(error) || signal?.aborted) {
+      if (signal?.aborted || isAuthError(error)) {
         throw error;
       }
       lastError = error;
+    } finally {
+      attempt.cleanup();
     }
   }
 

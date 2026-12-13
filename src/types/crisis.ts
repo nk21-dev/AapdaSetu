@@ -1,25 +1,17 @@
 import { z } from 'zod';
+import { CrisisAnalysisSchema, type ActionStep, type SeverityLevel } from './crisisAnalysisSchema';
 import { VERIFIED_RESOURCE_KEYS, type VerifiedResourceKey } from './resourceKeys';
 
-export { VERIFIED_RESOURCE_KEYS, type VerifiedResourceKey };
+export {
+  CrisisAnalysisSchema,
+  VERIFIED_RESOURCE_KEYS,
+  type ActionStep,
+  type SeverityLevel,
+  type VerifiedResourceKey,
+};
 
 const LANGUAGE_VALUES = ['en', 'hi'] as const;
 export type Language = (typeof LANGUAGE_VALUES)[number];
-
-const SEVERITY_VALUES = ['critical', 'high', 'moderate', 'low'] as const;
-export type SeverityLevel = (typeof SEVERITY_VALUES)[number];
-
-const CRISIS_CATEGORY_VALUES = [
-  'flood',
-  'medical',
-  'fire',
-  'accident',
-  'missing_person',
-  'safety',
-  'food_shelter',
-  'disaster',
-  'other',
-] as const;
 
 export const ALLOWED_IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 export const ALLOWED_AUDIO_MIME_TYPES = [
@@ -54,7 +46,11 @@ const AudioAttachmentSchema = z.object({
 });
 export type AudioAttachment = z.infer<typeof AudioAttachmentSchema>;
 
-export const GEMINI_MODELS = ['gemini-4-hydrogen', 'gemini-3.8-flash'] as const;
+export const GEMINI_MODELS = [
+  'gemini-4-hydrogen',
+  'gemini-3.8-flash',
+  'gemini-3.5-flash-lite',
+] as const;
 export type GeminiModelId = (typeof GEMINI_MODELS)[number];
 
 export const CrisisInputSchema = z
@@ -71,35 +67,6 @@ export const CrisisInputSchema = z
     { message: 'Please share a description, photo, or voice note so we can help.' },
   );
 export type CrisisInput = z.infer<typeof CrisisInputSchema>;
-
-const ActionStepSchema = z.object({
-  id: z.string().min(1).max(64),
-  priority: z.enum(['immediate', 'next', 'prepare']),
-  instruction: z.string().min(1).max(400),
-  rationale: z.string().min(1).max(300),
-  timeframe: z.string().min(1).max(80),
-  completed: z.boolean().default(false),
-});
-export type ActionStep = z.infer<typeof ActionStepSchema>;
-
-export const CrisisAnalysisSchema = z.object({
-  incidentTitle: z.string().min(1).max(160),
-  crisisCategory: z.enum(CRISIS_CATEGORY_VALUES),
-  severity: z.enum(SEVERITY_VALUES),
-  confidenceNote: z.string().min(1).max(260),
-  summary: z.string().min(1).max(900),
-  immediateDanger: z.string().min(1).max(400),
-  extractedLocation: z.string().max(200),
-  affectedPeople: z.string().max(200),
-  actionSteps: z.array(ActionStepSchema).min(1).max(8),
-  safetyWarnings: z.array(z.string().min(1).max(260)).max(6),
-  recommendedResourceKeys: z.array(z.string()).max(8),
-  nearbySearchQueries: z.array(z.string().min(1).max(120)).max(4),
-  voiceTranscript: z.string().max(1500).default(''),
-  visualHazards: z.array(z.string().min(1).max(240)).max(6).default([]),
-  responderQuestions: z.array(z.string().min(1).max(240)).max(5).default([]),
-  sitRepSummary: z.string().min(1).max(1200),
-});
 
 export interface CrisisAnalysis extends Omit<
   z.infer<typeof CrisisAnalysisSchema>,
