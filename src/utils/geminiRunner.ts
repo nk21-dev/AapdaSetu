@@ -83,6 +83,8 @@ export async function runGeminiTriage(params: {
       const parsedJson: unknown = JSON.parse(stripJsonFence(response.text));
       const analysis = validateCrisisAnalysisPayload(parsedJson, {
         textOnly: input.images.length === 0 && !input.audio,
+        hasImages: input.images.length > 0,
+        hasAudio: Boolean(input.audio),
         language: input.language,
       });
       return {

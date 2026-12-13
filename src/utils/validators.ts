@@ -69,7 +69,7 @@ export function wrapUntrustedUserText(text: string): string {
  */
 export function validateCrisisAnalysisPayload(
   raw: unknown,
-  options?: { textOnly?: boolean; language?: Language },
+  options?: { textOnly?: boolean; hasImages?: boolean; hasAudio?: boolean; language?: Language },
 ): CrisisAnalysis {
   const parsed = CrisisAnalysisSchema.parse(raw);
   const verifiedKeys: VerifiedResourceKey[] = [];
@@ -95,10 +95,15 @@ export function validateCrisisAnalysisPayload(
     }
   }
 
+  const allowImages = options?.hasImages ?? !options?.textOnly;
+  const allowAudio = options?.hasAudio ?? !options?.textOnly;
+
   return {
     ...parsed,
     confidenceNote,
     recommendedResourceKeys: verifiedKeys,
+    visualHazards: allowImages ? parsed.visualHazards : [],
+    voiceTranscript: allowAudio ? parsed.voiceTranscript : '',
   };
 }
 

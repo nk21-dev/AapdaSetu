@@ -1,6 +1,6 @@
 # Architecture Overview
 
-LIFEBridge AI uses a modular React 19 + TypeScript + Vite + Tailwind CSS frontend paired with lightweight Vercel Serverless Functions (`api/analyze.ts`, `api/health.ts`) so `GEMINI_API_KEY` remains strictly server-side in production.
+AapdaSetu uses a modular React 19 + TypeScript + Vite + Tailwind CSS frontend paired with lightweight Vercel Serverless Functions (`api/analyze.ts`, `api/health.ts`) so `GEMINI_API_KEY` remains strictly server-side in production.
 
 ## Directory Structure
 

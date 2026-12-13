@@ -72,14 +72,34 @@ describe('validators security and anti-hallucination guards', () => {
     expect(wrapped.match(/<\/untrusted_user_report>/g)).toHaveLength(1);
   });
 
-  it('drops hallucinated resource keys and appends text-only uncertainty note', () => {
+  it('drops hallucinated resource keys, enforces text-only notice, and strips missing-modality artifacts', () => {
     const base = getDemoSampleAnalysis('en');
-    const validated = validateCrisisAnalysisPayload(
-      { ...base, recommendedResourceKeys: ['erss_112', 'fake_hotline_999', 'ndma_1078'] },
-      { textOnly: true, language: 'en' },
-    );
-    expect(validated.recommendedResourceKeys).toEqual(['erss_112', 'ndma_1078']);
-    expect(validated.confidenceNote).toContain('Text-only report');
+    const hallucinated = {
+      ...base,
+      recommendedResourceKeys: ['erss_112', 'fake_hotline_999', 'ndma_1078'],
+      visualHazards: ['Hallucinated flooded wire'],
+      voiceTranscript: 'Hallucinated Hindi audio transcript',
+    };
+
+    const textOnlyResult = validateCrisisAnalysisPayload(hallucinated, {
+      textOnly: true,
+      hasImages: false,
+      hasAudio: false,
+      language: 'en',
+    });
+    expect(textOnlyResult.recommendedResourceKeys).toEqual(['erss_112', 'ndma_1078']);
+    expect(textOnlyResult.confidenceNote).toContain('Text-only report');
+    expect(textOnlyResult.visualHazards).toEqual([]);
+    expect(textOnlyResult.voiceTranscript).toBe('');
+
+    const imageOnlyResult = validateCrisisAnalysisPayload(hallucinated, {
+      textOnly: false,
+      hasImages: true,
+      hasAudio: false,
+      language: 'en',
+    });
+    expect(imageOnlyResult.visualHazards).toEqual(['Hallucinated flooded wire']);
+    expect(imageOnlyResult.voiceTranscript).toBe('');
   });
 
   it('validates image/audio MIME types and detects browser GPS coordinates', () => {

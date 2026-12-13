@@ -82,7 +82,7 @@ export type CrisisAnalysis = z.infer<typeof CrisisAnalysisSchema>;
  */
 export function validateServerCrisisAnalysis(
   raw: unknown,
-  options: { textOnly: boolean; language: Language },
+  options: { textOnly: boolean; hasImages?: boolean; hasAudio?: boolean; language: Language },
 ): CrisisAnalysis {
   const parsed = CrisisAnalysisSchema.parse(raw);
   const seen = new Set<string>();
@@ -99,5 +99,15 @@ export function validateServerCrisisAnalysis(
     const prefix = options.language === 'hi' ? UNVERIFIED_TEXT_NOTE_HI : UNVERIFIED_TEXT_NOTE_EN;
     confidenceNote = `${prefix} ${confidenceNote}`.slice(0, 450);
   }
-  return { ...parsed, confidenceNote, recommendedResourceKeys: verifiedKeys };
+
+  const allowImages = options.hasImages ?? !options.textOnly;
+  const allowAudio = options.hasAudio ?? !options.textOnly;
+
+  return {
+    ...parsed,
+    confidenceNote,
+    recommendedResourceKeys: verifiedKeys,
+    visualHazards: allowImages ? parsed.visualHazards : [],
+    voiceTranscript: allowAudio ? parsed.voiceTranscript : '',
+  };
 }

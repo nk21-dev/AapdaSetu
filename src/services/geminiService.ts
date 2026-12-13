@@ -87,6 +87,8 @@ async function executeAnalyzeCall(
   return {
     analysis: validateCrisisAnalysisPayload(body.analysis, {
       textOnly: input.images.length === 0 && !input.audio,
+      hasImages: input.images.length > 0,
+      hasAudio: Boolean(input.audio),
       language: input.language,
     }),
     meta: body.meta,

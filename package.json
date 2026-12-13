@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "LIFEBridge AI (लाइफब्रिज AI — From Crisis to Action): Multimodal crisis triage, action planning, and verified resource bridge.",
+  "description": "AapdaSetu (आपदासेतु — From Crisis to Action): Multimodal crisis triage, action planning, and verified resource bridge.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

@@ -15,7 +15,7 @@ const LandingPage = lazy(() => import('./pages/LandingPage'));
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 
 /**
- * Root LIFEBridge AI shell keeping Landing (/) and Dashboard (/dashboard) experiences distinct.
+ * Root AapdaSetu shell keeping Landing (/) and Dashboard (/dashboard) experiences distinct.
  */
 export default function App() {
   const { route, search, navigate } = useAppRoute();
@@ -62,7 +62,7 @@ export default function App() {
       <Suspense
         fallback={
           <div className="flex min-h-screen items-center justify-center bg-[#07090D] text-sm text-slate-300">
-            Loading LIFEBridge AI...
+            Loading AapdaSetu...
           </div>
         }
       >

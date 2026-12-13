@@ -40,7 +40,7 @@ export interface UiCopy {
 }
 
 const EN_COPY: UiCopy = {
-  brandName: 'LIFEBridge AI',
+  brandName: 'AapdaSetu',
   brandTagline: 'From Crisis to Action',
   skipToMain: 'Skip to main content',
   navSettings: 'API Settings',
@@ -77,12 +77,12 @@ const EN_COPY: UiCopy = {
   heroPrimaryCta: 'Enter Crisis Dashboard',
   heroDemoCta: 'Try Flood Rescue Demo',
   heroScrollCue: 'Scroll to see how it works',
-  storyEyebrow: 'How LIFEBridge Works',
+  storyEyebrow: 'How AapdaSetu Works',
   storyHeading: 'One bridge from panic to verified rescue.',
 };
 
 const HI_COPY: UiCopy = {
-  brandName: 'लाइफब्रिज AI',
+  brandName: 'आपदासेतु',
   brandTagline: 'संकट से समाधान तक',
   skipToMain: 'मुख्य सामग्री पर जाएं',
   navSettings: 'API सेटिंग्स',
@@ -118,7 +118,7 @@ const HI_COPY: UiCopy = {
   heroPrimaryCta: 'संकट डैशबोर्ड खोलें',
   heroDemoCta: 'बाढ़ बचाव डेमो देखें',
   heroScrollCue: 'नीचे देखें कि यह कैसे काम करता है',
-  storyEyebrow: 'LIFEBridge कैसे काम करता है',
+  storyEyebrow: 'AapdaSetu कैसे काम करता है',
   storyHeading: 'घबराहट से सत्यापित बचाव तक का एक सेतु।',
 };
 

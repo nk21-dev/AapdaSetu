@@ -46,9 +46,9 @@ export const BRIDGE_STORY_STOPS: readonly BridgeStoryStop[] = [
     titleEn: 'Gemini reads the whole scene',
     titleHi: 'Gemini पूरा हाल समझता है',
     bodyEn:
-      'LIFEBridge listens to the voice note, spots submerged electrical panels in the photo, flags Priority P0, and lists what responders need to know.',
+      'AapdaSetu listens to the voice note, spots submerged electrical panels in the photo, flags Priority P0, and lists what responders need to know.',
     bodyHi:
-      'LIFEBridge वॉइस नोट सुनता है, फोटो में डूबे बिजली पैनल पहचानता है, प्राथमिकता P0 तय करता है और ज़रूरी जानकारी तैयार करता है।',
+      'AapdaSetu वॉइस नोट सुनता है, फोटो में डूबे बिजली पैनल पहचानता है, प्राथमिकता P0 तय करता है और ज़रूरी जानकारी तैयार करता है।',
   },
   {
     id: 'clear-steps',

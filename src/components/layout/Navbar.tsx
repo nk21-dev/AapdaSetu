@@ -45,7 +45,7 @@ export function Navbar({
         <button
           type="button"
           onClick={() => onNavigate('/')}
-          aria-label="LIFEBridge AI Home"
+          aria-label="AapdaSetu Home"
           className="flex min-h-[44px] items-center gap-3 rounded-xl text-left"
         >
           <span className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#0F766E] to-[#0D9488] text-white shadow-xs">

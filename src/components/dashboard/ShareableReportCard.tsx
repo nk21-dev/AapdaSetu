@@ -22,7 +22,7 @@ export function ShareableReportCard({ analysis, language }: ShareableReportCardP
     : 'Reported Location (Unverified)';
 
   const formattedReport = [
-    `LIFEBridge AI SITREP (${analysis.severity.toUpperCase()})`,
+    `AapdaSetu SITREP (${analysis.severity.toUpperCase()})`,
     `Incident: ${analysis.incidentTitle}`,
     `${locationLabel}: ${locationText}`,
     `Affected (Reported): ${analysis.affectedPeople || 'Not confirmed'}`,
@@ -50,7 +50,7 @@ export function ShareableReportCard({ analysis, language }: ShareableReportCardP
     >
       <div className="print-only-header mb-4 hidden border-b border-slate-300 pb-3">
         <p className="text-base font-extrabold tracking-tight text-slate-900">
-          LIFEBridge AI — Official Situation Report
+          AapdaSetu — Official Situation Report
         </p>
         <p className="mt-1 font-mono text-xs text-slate-600">
           Generated: {new Date().toLocaleString()}

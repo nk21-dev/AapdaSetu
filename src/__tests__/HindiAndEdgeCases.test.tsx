@@ -108,7 +108,10 @@ describe('Hindi dashboard flows, cancellation, empty-state demo, and reduced mot
       ),
     );
     await user.click(screen.getByRole('button', { name: /Gemini से विश्लेषण करें/i }));
-    await waitFor(() => expect(screen.getByText(/पहली मंजिल पर बच्चे सुरक्षित हैं/)).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getAllByText(/28\.61390, 77\.20900/).length).toBeGreaterThan(0),
+    );
+    expect(screen.queryByText(/पहली मंजिल पर बच्चे सुरक्षित हैं/)).not.toBeInTheDocument();
   }, 15_000);
 
   it('supports reduced-motion landing mode and window scroll events', () => {

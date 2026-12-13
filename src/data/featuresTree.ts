@@ -122,7 +122,7 @@ export function getFeaturesTreeCopy(language: Language) {
   }
   return {
     rootLabel: 'Features',
-    eyebrow: 'How LIFEBridge helps',
+    eyebrow: 'How AapdaSetu helps',
     heading: 'Six capabilities branching from one calm core.',
     closingTitle: 'Ready when every second matters.',
     closingCta: 'Enter Crisis Dashboard',

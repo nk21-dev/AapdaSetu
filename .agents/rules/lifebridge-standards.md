@@ -2,7 +2,7 @@
 trigger: always_on
 ---
 
-# LIFEBridge AI (लाइफब्रिज AI — "From Crisis to Action") Engineering & Hackathon Quality Gates
+# AapdaSetu (आपदासेतु — "From Crisis to Action") Engineering & Hackathon Quality Gates
 
 ## Architecture & Product Scope
 - React + TypeScript + Vite + Tailwind CSS app deployed on Vercel with an `api/analyze.ts` serverless endpoint for server-side Gemini calls (`GEMINI_API_KEY` never exposed in client bundles).

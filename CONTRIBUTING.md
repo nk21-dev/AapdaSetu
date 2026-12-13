@@ -1,6 +1,6 @@
-# Contributing to LIFEBridge AI
+# Contributing to AapdaSetu
 
-Thank you for helping improve **LIFEBridge AI**! Please follow these engineering standards before opening a pull request:
+Thank you for helping improve **AapdaSetu**! Please follow these engineering standards before opening a pull request:
 
 ## Code & Architecture Standards
 

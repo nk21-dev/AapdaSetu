@@ -1,14 +1,14 @@
-# LIFEBridge AI (लाइफब्रिज AI — From Crisis to Action)
+# AapdaSetu (आपदासेतु — From Crisis to Action)
 
-**LIFEBridge AI** converts chaotic, unstructured emergency inputs—hurried texts, scene photos, screenshots, GPS hints, and Hindi/English voice notes—into clear step-by-step action plans, shareable Situation Reports (SitReps), and verified Indian emergency contacts in seconds.
+**AapdaSetu** converts chaotic, unstructured emergency inputs—hurried texts, scene photos, screenshots, GPS hints, and Hindi/English voice notes—into clear step-by-step action plans, shareable Situation Reports (SitReps), and verified Indian emergency contacts in seconds.
 
-> **AI Decision-Support & Safety Notice:** LIFEBridge AI provides structured triage guidance to assist calm decision-making. User-reported facts (headcounts, injuries, locations) are unverified. **In immediate danger, call `112` (ERSS) first and follow local responders.**
+> **AI Decision-Support & Safety Notice:** AapdaSetu provides structured triage guidance to assist calm decision-making. User-reported facts (headcounts, injuries, locations) are unverified. **In immediate danger, call `112` (ERSS) first and follow local responders.**
 
 ---
 
 ## Problem Statement Alignment ("From Crisis to Action")
 
-| Capability                                     | Implementation in LIFEBridge AI                                                                                                                                                                                                                                                      |
+| Capability                                     | Implementation in AapdaSetu                                                                                                                                                                                                                                                          |
 | :--------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **1. Multimodal Input Studio**                 | Accepts free-form text (≤ 5,000 chars), up to 4 client-compressed scene photos (`Ctrl+V` screenshot paste, drag/drop, picker), GPS/area hints, and live or uploaded Hindi/English voice notes.                                                                                       |
 | **2. Structured Gemini AI Triage**             | Uses `@google/genai` with `gemini-4-hydrogen` (automatic `gemini-3.8-flash` fallback), strict JSON `responseSchema`, urgency classification (`P0`–`P3`), risk extraction, and responder readiness questions.                                                                         |

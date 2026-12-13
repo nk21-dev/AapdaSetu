@@ -24,7 +24,7 @@ function getActiveFeatureIndex(progress: number): number {
 }
 
 /**
- * Scroll-animated Branching Tree section showcasing all 6 LIFEBridge capabilities on #07090D.
+ * Scroll-animated Branching Tree section showcasing all 6 AapdaSetu capabilities on #07090D.
  */
 export function FeaturesSection({ language, onNavigate }: FeaturesSectionProps) {
   const copy = getFeaturesTreeCopy(language);

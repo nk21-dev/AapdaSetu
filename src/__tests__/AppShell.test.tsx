@@ -129,7 +129,7 @@ describe('App routing, theme toggle, SettingsModal, and HistoryDrawer', () => {
     await user.click(screen.getByRole('button', { name: /Delete Saved Highway Crash Report/i }));
     await user.keyboard('{Escape}');
 
-    await user.click(screen.getByRole('button', { name: /LIFEBridge AI Home/i }));
+    await user.click(screen.getByRole('button', { name: /AapdaSetu Home/i }));
     await waitFor(() =>
       expect(screen.getByRole('heading', { level: 1, name: /Bring clarity/i })).toBeInTheDocument(),
     );
