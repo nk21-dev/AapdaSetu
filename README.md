@@ -24,6 +24,11 @@ During an emergency, information rarely arrives in a structured format. People s
 - Shareable situation reports.
 - Guidance in English and Hindi.
 
+The application has two primary interfaces:
+
+- **Landing Page (`/`):** An interactive experience featuring a scroll-driven story and feature tree that introduces the application's purpose and capabilities.
+- **Crisis Dashboard (`/dashboard`):** A multimodal emergency workspace with light and dark themes, Read-Aloud voice guidance, WhatsApp sharing, and A4 Print/Save PDF situation reports.
+
 The central engineering principle is:
 
 > **AI analyzes. Code verifies. People make the decisions.**
@@ -42,6 +47,7 @@ flowchart TB
         DASH["Crisis Dashboard"]
         INPUT["Text / Photos / Audio / GPS"]
         PRE["Media Preparation"]
+
         USER --> UI
         UI --> DASH
         DASH --> INPUT
@@ -55,6 +61,7 @@ flowchart TB
         PROMPT["Prompt Construction"]
         MODEL["Gemini Integration"]
         OUTPUT["Output Validation"]
+
         API --> RATE --> VALIDATE --> PROMPT --> MODEL --> OUTPUT
     end
 
@@ -62,6 +69,7 @@ flowchart TB
         RESOLVER["Verified Resource Resolver"]
         DIRECTORY[("Audited TypeScript Directory")]
         RESPONSE["Structured Response"]
+
         RESOLVER --> DIRECTORY
         DIRECTORY --> RESPONSE
     end
@@ -113,20 +121,21 @@ flowchart TD
     K --> L["Gemini Analysis"]
 
     L --> M["Validate Structured Model Output"]
-    M --> N["Resolve Verified Resource Keys"]
-    N --> O["Build Final Crisis Response"]
+    M --> N["Return Recommended Resource Keys"]
+    N --> O["Resolve Keys in Frontend"]
+    O --> P["Build Final Crisis Response"]
 
-    O --> P["Risk Assessment"]
-    O --> Q["Do First / Next Steps"]
-    O --> R["Do Not Do Warnings"]
-    O --> S["Emergency Contacts"]
-    O --> T["Situation Report"]
+    P --> Q["Risk Assessment"]
+    P --> R["Do First / Next Steps"]
+    P --> S["Do Not Do Warnings"]
+    P --> T["Emergency Contacts"]
+    P --> U["Situation Report"]
 
-    P --> U([Display Results])
-    Q --> U
-    R --> U
-    S --> U
-    T --> U
+    Q --> V([Display Results])
+    R --> V
+    S --> V
+    T --> V
+    U --> V
 ```
 
 ### Processing stages
@@ -138,7 +147,7 @@ flowchart TD
 | API validation | Validate incoming data before analysis. |
 | AI analysis | Use Gemini to interpret the supplied information. |
 | Output validation | Check the structure and validity of the model response. |
-| Resource resolution | Map resource category keys to the application's verified directory. |
+| Resource resolution | Resolve recommended resource keys against the frontend's verified resource directory. |
 | Response generation | Present the triage, action plan, contacts, and report. |
 
 ---
@@ -160,8 +169,9 @@ flowchart TB
     end
 
     subgraph VERIFIED_LAYER["APPLICATION-CONTROLLED RESOURCES"]
-        KEYS --> LOOKUP["Resource Key Resolver"]
-        LOOKUP --> DIRECTORY[("Audited TypeScript Directory")]
+        KEYS --> RESPONSE["API Returns Recommended Resource Keys"]
+        RESPONSE --> LOOKUP["Frontend Resource Key Resolver"]
+        LOOKUP --> DIRECTORY[("src/data/verifiedResources.ts")]
         DIRECTORY --> CONTACTS["Verified Contact Records"]
     end
 
@@ -176,7 +186,7 @@ flowchart TB
     classDef result fill:#172554,stroke:#60A5FA,color:#fff
 
     class AI,TRIAGE,ACTION,KEYS ai
-    class LOOKUP,DIRECTORY,CONTACTS verified
+    class RESPONSE,LOOKUP,DIRECTORY,CONTACTS verified
     class RESULT,USER result
 ```
 
@@ -184,7 +194,8 @@ flowchart TB
 
 - Gemini handles interpretation and decision-support guidance.
 - Emergency contact numbers are maintained in application code.
-- Resource category keys connect AI analysis to known directory entries.
+- The API returns standardized resource category keys rather than AI-generated phone numbers.
+- The React frontend resolves those keys using `src/data/verifiedResources.ts`.
 - User-reported details are distinguished from verified information.
 - Triage levels are decision-support labels, not official emergency dispatch classifications.
 
@@ -211,9 +222,12 @@ Refer to official government sources for current contact details before relying 
 
 AapdaSetu uses Vercel for hosting the frontend and serverless API functionality. Gemini requests are made from the backend so that the API key is not exposed in the browser bundle.
 
+The API returns recommended resource keys. The React frontend resolves those keys using its local verified resource directory.
+
 ```mermaid
 flowchart TB
     BROWSER["User Browser"]
+
     subgraph VERCEL["VERCEL DEPLOYMENT"]
         FRONTEND["React Frontend"]
         API["Serverless API"]
@@ -221,15 +235,18 @@ flowchart TB
     end
 
     GEMINI["Google Gemini API"]
-    DIRECTORY[("Verified Resource Directory")]
+    DIRECTORY[("src/data/verifiedResources.ts")]
 
     BROWSER -->|"HTTPS"| FRONTEND
     FRONTEND -->|"POST /api/analyze"| API
     ENV -.->|"GEMINI_API_KEY"| API
+
     API <-->|"Authenticated API Request"| GEMINI
-    API --> DIRECTORY
-    DIRECTORY --> API
-    API -->|"Structured JSON Response"| FRONTEND
+
+    API -->|"recommendedResourceKeys"| FRONTEND
+    FRONTEND --> DIRECTORY
+    DIRECTORY -->|"Resolved emergency contacts"| FRONTEND
+
     FRONTEND --> BROWSER
 ```
 
@@ -241,7 +258,7 @@ flowchart TB
 | Serverless API | Handles analysis requests and backend validation. |
 | Environment variables | Stores server-side API credentials. |
 | Gemini API | Provides multimodal AI analysis. |
-| Resource directory | Supplies application-controlled emergency contacts. |
+| Frontend resource directory | Resolves recommended resource keys into application-controlled emergency contacts. |
 
 ---
 
@@ -332,7 +349,7 @@ These are recorded project results, not a guarantee of future builds or producti
 
 ### Prerequisites
 
-- Node.js
+- Node.js 22+
 - npm
 - Google AI Studio API key
 
