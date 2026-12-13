@@ -4,8 +4,6 @@ export interface UiCopy {
   brandName: string;
   brandTagline: string;
   skipToMain: string;
-  navHome: string;
-  navDashboard: string;
   navSettings: string;
   demoModeBadge: string;
   inputStudioTitle: string;
@@ -31,14 +29,20 @@ export interface UiCopy {
   safetyBanner: string;
   emptyStateTitle: string;
   emptyStateBody: string;
+  heroTitleLine1: string;
+  heroTitleLine2: string;
+  heroSubtitle: string;
+  heroPrimaryCta: string;
+  heroDemoCta: string;
+  heroScrollCue: string;
+  storyEyebrow: string;
+  storyHeading: string;
 }
 
 const EN_COPY: UiCopy = {
   brandName: 'LIFEBridge AI',
   brandTagline: 'From Crisis to Action',
   skipToMain: 'Skip to main content',
-  navHome: 'Home',
-  navDashboard: 'Dashboard',
   navSettings: 'API Settings',
   demoModeBadge: 'Demo Preview',
   inputStudioTitle: 'Describe what is happening',
@@ -66,14 +70,21 @@ const EN_COPY: UiCopy = {
     'Emergency contacts come from verified official Indian directories, never guessed by AI.',
   emptyStateTitle: 'Dispatch Readiness',
   emptyStateBody: 'Share text, photos, or a voice note in Hindi or English.',
+  heroTitleLine1: 'Bring clarity.',
+  heroTitleLine2: 'Protect every life.',
+  heroSubtitle:
+    'During a flood, highway crash, or when someone goes missing, people send shaky voice notes, photos, and hurried texts. Share what you have in Hindi or English to get clear safety steps, a ready-to-share report, and verified Indian emergency numbers.',
+  heroPrimaryCta: 'Enter Crisis Dashboard',
+  heroDemoCta: 'Try Flood Rescue Demo',
+  heroScrollCue: 'Scroll to see how it works',
+  storyEyebrow: 'How LIFEBridge Works',
+  storyHeading: 'One bridge from panic to verified rescue.',
 };
 
 const HI_COPY: UiCopy = {
   brandName: 'लाइफब्रिज AI',
   brandTagline: 'संकट से समाधान तक',
   skipToMain: 'मुख्य सामग्री पर जाएं',
-  navHome: 'होम',
-  navDashboard: 'डैशबोर्ड',
   navSettings: 'API सेटिंग्स',
   demoModeBadge: 'डेमो पूर्वावलोकन',
   inputStudioTitle: 'स्थिति के बारे में बताएं',
@@ -100,6 +111,15 @@ const HI_COPY: UiCopy = {
   safetyBanner: 'आपातकालीन संपर्क आधिकारिक भारतीय सूचियों से सत्यापित हैं, AI द्वारा बनाए नहीं गए हैं।',
   emptyStateTitle: 'त्वरित सहायता तैयारी',
   emptyStateBody: 'हिन्दी या अंग्रेज़ी में संदेश, फ़ोटो या आवाज़ साझा करें।',
+  heroTitleLine1: 'संकट में स्पष्टता लाएं।',
+  heroTitleLine2: 'हर जीवन की रक्षा करें।',
+  heroSubtitle:
+    'बाढ़, सड़क हादसे या किसी के गुम होने पर लोग घबराहट में वॉइस नोट, फोटो और अधूरे संदेश भेजते हैं। हिंदी या अंग्रेज़ी में जानकारी दें, और सेकंडों में साफ सुरक्षा कदम, शेयर करने योग्य रिपोर्ट और सत्यापित भारतीय हेल्पलाइन नंबर पाएं।',
+  heroPrimaryCta: 'संकट डैशबोर्ड खोलें',
+  heroDemoCta: 'बाढ़ बचाव डेमो देखें',
+  heroScrollCue: 'नीचे देखें कि यह कैसे काम करता है',
+  storyEyebrow: 'LIFEBridge कैसे काम करता है',
+  storyHeading: 'घबराहट से सत्यापित बचाव तक का एक सेतु।',
 };
 
 /**

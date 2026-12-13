@@ -1,30 +1,34 @@
-import { CapabilitiesSection } from '../components/landing/CapabilitiesSection';
-import { Footer } from '../components/landing/Footer';
+import { BridgeStorySection } from '../components/landing/BridgeStorySection';
+import { FeaturesSection } from '../components/landing/FeaturesSection';
 import { HeroSection } from '../components/landing/HeroSection';
-import { QuickHelplinesStrip } from '../components/landing/QuickHelplinesStrip';
-import { TrustSection } from '../components/landing/TrustSection';
+import { LandingFooter } from '../components/landing/LandingFooter';
+import { LandingHeader } from '../components/landing/LandingHeader';
 import type { AppRoute } from '../hooks/useAppRoute';
 import type { Language } from '../types/crisis';
 
 interface LandingPageProps {
   language: Language;
+  onLanguageChange: (language: Language) => void;
   onNavigate: (target: AppRoute | `${AppRoute}?${string}`) => void;
-  onOpenSettings: () => void;
 }
 
 /**
- * Dedicated Opening Landing Page (/) showcasing capabilities, trust, and verified helplines.
+ * Complete Opening Landing Page (/) with Hero, zig-zag story bridge, Features Bento, and Footer.
  */
-export default function LandingPage({ language, onNavigate, onOpenSettings }: LandingPageProps) {
+export default function LandingPage({ language, onLanguageChange, onNavigate }: LandingPageProps) {
   return (
-    <>
-      <main id="main-content">
+    <div className="relative flex min-h-screen flex-col overflow-x-clip bg-[#07090D] text-stone-50">
+      <LandingHeader
+        language={language}
+        onLanguageChange={onLanguageChange}
+        onNavigate={onNavigate}
+      />
+      <main id="main-content" className="flex flex-1 flex-col">
         <HeroSection language={language} onNavigate={onNavigate} />
-        <CapabilitiesSection language={language} />
-        <TrustSection language={language} />
-        <QuickHelplinesStrip language={language} />
+        <BridgeStorySection language={language} />
+        <FeaturesSection language={language} onNavigate={onNavigate} />
       </main>
-      <Footer language={language} onNavigate={onNavigate} onOpenSettings={onOpenSettings} />
-    </>
+      <LandingFooter language={language} onNavigate={onNavigate} />
+    </div>
   );
 }

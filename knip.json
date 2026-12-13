@@ -2,16 +2,5 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": ["src/main.tsx", "api/**/*.ts"],
   "project": ["src/**/*.{ts,tsx}", "api/**/*.ts"],
-  "ignore": ["src/pages/LandingPage.tsx", "src/components/landing/**", "src/hooks/useAppRoute.ts"],
-  "ignore": [
-    "src/pages/LandingPage.tsx",
-    "src/components/landing/**",
-    "src/hooks/useAppRoute.ts"
-  ],
-  "ignoreDependencies": [
-    "tailwindcss",
-    "axe-core",
-    "@testing-library/react",
-    "@testing-library/user-event"
-  ]
+  "ignoreDependencies": ["tailwindcss", "axe-core"]
 }

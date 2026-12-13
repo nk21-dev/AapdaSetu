@@ -3,6 +3,7 @@
 
 @theme {
   --font-sans: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+  --font-display: 'Fraunces', 'Instrument Serif', 'Noto Sans Devanagari', Georgia, serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
@@ -29,6 +30,55 @@
     outline: 3px solid #14b8a6;
     outline-offset: 2px;
   }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+@keyframes hero-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes soft-beacon {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes ray-shimmer {
+  0%,
+  100% {
+    opacity: 0.78;
+  }
+  50% {
+    opacity: 0.96;
+  }
+}
+
+.animate-hero-fade-up {
+  animation: hero-fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-soft-beacon {
+  animation: soft-beacon 4.5s ease-in-out infinite;
+}
+
+.animate-ray-shimmer {
+  animation: ray-shimmer 5.5s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,7 +1,7 @@
-import { ArrowRight, PlayCircle } from 'lucide-react';
+import { ArrowDown, ArrowRight, PlayCircle } from 'lucide-react';
+import { getUiCopy } from '../../data/i18n';
 import type { AppRoute } from '../../hooks/useAppRoute';
 import type { Language } from '../../types/crisis';
-import { LivePreviewCard } from './LivePreviewCard';
 
 interface HeroSectionProps {
   language: Language;
@@ -9,64 +9,92 @@ interface HeroSectionProps {
 }
 
 /**
- * Opening hero section with clear human mission statement, primary CTAs, and Before -> After preview.
+ * Full-viewport editorial hero with bright /hero-rescue.png artwork and outer-edge #07090D fades.
  */
 export function HeroSection({ language, onNavigate }: HeroSectionProps) {
-  const isHi = language === 'hi';
+  const copy = getUiCopy(language);
 
   return (
     <section
       aria-labelledby="hero-heading"
-      className="border-b border-[#E4E4E7] bg-white/70 py-10 sm:py-14 dark:border-[#1E293B] dark:bg-[#111827]/40"
+      className="relative flex min-h-[calc(100vh-4.5rem)] flex-col justify-between bg-[#07090D] pb-3 pt-6 sm:pt-10 lg:pt-12 lg:pb-3"
     >
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:items-center">
-        <div className="space-y-5 lg:col-span-7">
-          <p className="inline-flex items-center rounded-md border border-emerald-300 bg-[#ECFDF5] px-3 py-1 font-mono text-xs font-bold text-[#047857] dark:border-emerald-800 dark:bg-[#064E3B] dark:text-[#6EE7B7]">
-            {isHi ? 'लाइफब्रिज AI • संकट से समाधान तक' : 'LIFEBridge AI • From Crisis to Action'}
-          </p>
+      {/* Right-anchored bright artwork on PC, clean stacked visual below text on Phone */}
+      <div className="relative order-2 mt-8 h-72 w-full overflow-hidden sm:h-80 lg:order-none lg:mt-0 lg:h-auto lg:top-0 lg:bottom-20 lg:right-0 lg:w-[58%] xl:w-[60%] lg:absolute">
+        <div
+          aria-hidden="true"
+          className="animate-soft-beacon pointer-events-none absolute left-1/2 top-8 h-64 w-64 -translate-x-1/2 rounded-full bg-amber-300/20 blur-3xl"
+        />
+        <img
+          src="/hero-rescue.png"
+          alt="A helping hand reaching down through golden storm light toward flood survivors, representing fast crisis relief"
+          className="h-full w-full object-cover object-center opacity-100 brightness-115 contrast-105"
+        />
+        {/* Outer-edge-only fades so center and right artwork stay bright and unobstructed */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 hidden w-1/3 bg-gradient-to-r from-[#07090D] via-[#07090D]/60 to-transparent lg:block"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#07090D] to-transparent"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#07090D] via-[#07090D]/80 to-transparent"
+        />
+      </div>
 
+      {/* Left-aligned editorial typography and pill actions */}
+      <div className="relative z-10 mx-auto my-auto w-full max-w-7xl px-4 sm:px-6">
+        <div className="animate-hero-fade-up max-w-xl">
           <h1
             id="hero-heading"
-            className="text-3xl font-extrabold tracking-tight text-[#18181B] sm:text-4xl lg:text-5xl dark:text-[#F8FAFC]"
+            className="font-display text-5xl font-bold leading-[0.98] tracking-[-0.02em] text-[#FAF9F6] sm:text-6xl lg:text-[4.5rem]"
           >
-            {isHi
-              ? 'बिखरे हुए संकट संदेशों से शांत, सत्यापित कार्रवाई तक।'
-              : 'From scattered crisis messages to calm, verified action.'}
+            <span className="block">{copy.heroTitleLine1}</span>
+            <span className="mt-1.5 block text-amber-200">{copy.heroTitleLine2}</span>
           </h1>
 
-          <p className="max-w-2xl text-base leading-relaxed text-zinc-700 sm:text-lg dark:text-slate-300">
-            {isHi
-              ? 'बाढ़, सड़क दुर्घटना, लापता व्यक्ति, चिकित्सा या भोजन संकट—फ़ोटो, आवाज़ या संदेश डालें। LIFEBridge AI हिन्दी और अंग्रेज़ी में स्पष्ट कदम और सत्यापित सरकारी हेल्पलाइन जोड़ता है।'
-              : 'Whether facing floods, highway crashes, missing persons, medical emergencies, or food shortages—share text, photos, or a voice note in English or Hindi to get clear next steps and verified official Indian helplines.'}
+          <p className="mt-6 text-base font-normal leading-relaxed text-slate-200 sm:text-lg">
+            {copy.heroSubtitle}
           </p>
 
-          <div className="flex flex-wrap gap-3 pt-1">
+          <div className="mt-8 flex flex-wrap items-center gap-3.5">
             <button
               type="button"
               onClick={() => onNavigate('/dashboard')}
-              className="inline-flex min-h-[48px] items-center gap-2 rounded-lg bg-[#047857] px-5 text-sm font-bold text-white hover:bg-emerald-800"
+              className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-amber-400 px-7 text-sm font-semibold text-slate-950 shadow-lg shadow-amber-500/20 transition-colors hover:bg-amber-300"
             >
-              {isHi ? 'संकट डैशबोर्ड खोलें' : 'Enter Crisis Dashboard'}
+              {copy.heroPrimaryCta}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
 
             <button
               type="button"
               onClick={() => onNavigate('/dashboard?demo=flood')}
-              className="inline-flex min-h-[48px] items-center gap-2 rounded-lg border border-[#E4E4E7] bg-white px-5 text-sm font-bold text-[#18181B] hover:bg-zinc-50 dark:border-[#1E293B] dark:bg-[#111827] dark:text-[#F8FAFC] dark:hover:bg-slate-800"
+              className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-slate-700 bg-slate-900/80 px-6 text-sm font-medium text-slate-100 backdrop-blur transition-colors hover:bg-slate-800"
             >
-              <PlayCircle
-                className="h-4 w-4 text-[#047857] dark:text-[#6EE7B7]"
-                aria-hidden="true"
-              />
-              {isHi ? 'बाढ़ बचाव डेमो देखें' : 'Try Flood Rescue Demo'}
+              <PlayCircle className="h-4 w-4 text-amber-400" aria-hidden="true" />
+              {copy.heroDemoCta}
             </button>
           </div>
         </div>
+      </div>
 
-        <div className="lg:col-span-5">
-          <LivePreviewCard language={language} />
-        </div>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#07090D] via-[#07090D]/95 to-transparent"
+      />
+
+      <div className="relative z-10 order-3 mt-4 flex justify-center px-4 pb-1 lg:mt-auto lg:pt-2">
+        <a
+          href="#story-bridge"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-slate-800 bg-[#07090D]/95 px-4 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:border-amber-300/60 hover:text-amber-200"
+        >
+          <span>{copy.heroScrollCue}</span>
+          <ArrowDown className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
+        </a>
       </div>
     </section>
   );
