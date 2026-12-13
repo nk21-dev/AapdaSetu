@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-sans: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
@@ -8,13 +9,24 @@
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: #f7f6f2;
-    color: #18181b;
+    background-color: #f7f8f6;
+    color: #0f172a;
     scroll-behavior: smooth;
   }
 
+  html.dark {
+    background-color: #070d14;
+    color: #f8fafc;
+    color-scheme: dark;
+  }
+
   :focus-visible {
-    outline: 3px solid #047857;
+    outline: 3px solid #0f766e;
+    outline-offset: 2px;
+  }
+
+  html.dark :focus-visible {
+    outline: 3px solid #14b8a6;
     outline-offset: 2px;
   }
 }
@@ -33,19 +45,48 @@
 }
 
 @media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  html,
   body {
     background: #ffffff !important;
-    color: #18181b !important;
+    color: #0f172a !important;
   }
+
   .no-print {
     display: none !important;
   }
-  .print-only-sitrep {
+
+  #main-content,
+  #triage-results-pane,
+  .print-sitrep-wrap,
+  .print-sitrep {
     display: block !important;
-    border: 1px solid #18181b !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .print-sitrep {
+    border: 1px solid #cbd5e1 !important;
     box-shadow: none !important;
     padding: 1.5rem !important;
-    margin: 0 !important;
-    width: 100% !important;
+  }
+
+  .print-sitrep * {
+    color: #0f172a !important;
+    background: transparent !important;
+    border-color: #cbd5e1 !important;
+  }
+
+  .print-only-header {
+    display: block !important;
   }
 }

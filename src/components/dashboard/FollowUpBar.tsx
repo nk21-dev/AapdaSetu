@@ -26,11 +26,11 @@ export function FollowUpBar({ language, isAnalyzing, onSubmitUpdate }: FollowUpB
   return (
     <form
       onSubmit={handleSubmit}
-      className="no-print rounded-xl border border-[#E4E4E7] bg-white p-4 shadow-2xs"
+      className="no-print rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs sm:p-5 dark:border-[#1E293B] dark:bg-[#0F1722]"
     >
       <label
         htmlFor="follow-up-input"
-        className="block text-xs font-bold uppercase tracking-wide text-zinc-700"
+        className="block text-xs font-bold uppercase tracking-wide text-[#475569] dark:text-[#CBD5E1]"
       >
         {isHi ? 'ताज़ा स्थिति अपडेट जोड़ें' : 'Add Live Field Update'}
       </label>
@@ -46,12 +46,12 @@ export function FollowUpBar({ language, isAnalyzing, onSubmitUpdate }: FollowUpB
               ? 'जैसे: पानी और बढ़ गया है / एम्बुलेंस पहुंच रही है...'
               : 'e.g., Water level rising / Ambulance reached gate...'
           }
-          className="min-h-[44px] flex-1 rounded-lg border border-[#E4E4E7] px-3 text-sm text-[#18181B] placeholder:text-zinc-500"
+          className="min-h-[44px] flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-900 placeholder:text-slate-500 focus:bg-white dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:bg-slate-800"
         />
         <button
           type="submit"
           disabled={isAnalyzing || updateText.trim().length === 0}
-          className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-[#047857] px-4 text-xs font-semibold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-teal-700 px-4 text-xs font-semibold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-teal-700 dark:hover:bg-teal-600"
         >
           <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
           {isHi ? 'योजना अपडेट करें' : 'Refresh Plan'}

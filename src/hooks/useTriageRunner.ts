@@ -1,5 +1,9 @@
 import { useCallback, useRef, useState } from 'react';
-import { analyzeCrisisReport, MissingApiKeyError } from '../services/geminiService';
+import {
+  AnalysisRequestError,
+  analyzeCrisisReport,
+  MissingApiKeyError,
+} from '../services/geminiService';
 import type {
   AnalysisMeta,
   AudioAttachment,
@@ -19,10 +23,11 @@ interface RunTriageParams {
 }
 
 /**
- * Handles async Gemini triage requests, multi-stage progress text, timeout/abort, and errors.
+ * Handles async Gemini triage requests, live 3-stage stepper state, timeout/abort, and errors.
  */
 export function useTriageRunner() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [loadingStageIndex, setLoadingStageIndex] = useState(0);
   const [progressStage, setProgressStage] = useState('');
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
   const [needsKeyHint, setNeedsKeyHint] = useState(false);
@@ -43,18 +48,28 @@ export function useTriageRunner() {
       abortRef.current = controller;
 
       setIsAnalyzing(true);
+      setLoadingStageIndex(0);
       setProgressStage(
-        params.language === 'hi'
-          ? '1/2 • विवरण सत्यापित हो रहा है...'
-          : '1/2 • Validating multimodal report...',
+        params.language === 'hi' ? '1. इनपुट पढ़ा जा रहा है...' : '1. Reading inputs...',
       );
-      const timer = window.setTimeout(() => {
+
+      const stageTwoTimer = window.setTimeout(() => {
+        setLoadingStageIndex(1);
         setProgressStage(
           params.language === 'hi'
-            ? `2/2 • ${params.selectedModel} से प्राथमिकता तय हो रही है...`
-            : `2/2 • Triaging risks with ${params.selectedModel}...`,
+            ? '2. खतरे और प्राथमिकता का आकलन...'
+            : '2. Assessing hazards & urgency...',
         );
-      }, 650);
+      }, 450);
+
+      const stageThreeTimer = window.setTimeout(() => {
+        setLoadingStageIndex(2);
+        setProgressStage(
+          params.language === 'hi'
+            ? '3. सत्यापित हेल्पलाइन जोड़ी जा रही हैं...'
+            : '3. Resolving verified helplines...',
+        );
+      }, 1150);
 
       try {
         return await analyzeCrisisReport(
@@ -74,6 +89,8 @@ export function useTriageRunner() {
         } else if (err instanceof MissingApiKeyError) {
           setNeedsKeyHint(true);
           setErrorBanner(err.message);
+        } else if (err instanceof AnalysisRequestError) {
+          setErrorBanner(err.message);
         } else {
           setErrorBanner(
             err instanceof Error ? err.message : 'Unable to complete triage. Call 112 if urgent.',
@@ -81,8 +98,10 @@ export function useTriageRunner() {
         }
         return null;
       } finally {
-        window.clearTimeout(timer);
+        window.clearTimeout(stageTwoTimer);
+        window.clearTimeout(stageThreeTimer);
         setIsAnalyzing(false);
+        setLoadingStageIndex(0);
         setProgressStage('');
       }
     },
@@ -95,6 +114,7 @@ export function useTriageRunner() {
 
   return {
     isAnalyzing,
+    loadingStageIndex,
     progressStage,
     errorBanner,
     needsKeyHint,

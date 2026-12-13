@@ -1,29 +1,18 @@
-import type { AnalysisMeta, CrisisAnalysis, CrisisInput } from '../types/crisis';
+import type { AnalysisMeta, CrisisInput } from '../types/crisis';
+import {
+  AnalysisRequestError,
+  type AnalyzeResponse,
+  createTimeoutController,
+  MissingApiKeyError,
+  throwForAnalyzeError,
+} from '../utils/geminiClientHelpers';
 import { buildCrisisCacheKey, LruCache } from '../utils/lruCache';
 import { clearSessionGeminiKey, getSessionGeminiKey } from '../utils/sessionKeyStore';
 import { validateCrisisAnalysisPayload, validateCrisisInput } from '../utils/validators';
 
+export { AnalysisRequestError, MissingApiKeyError };
+
 const REQUEST_TIMEOUT_MS = 35_000;
-
-export class MissingApiKeyError extends Error {
-  constructor(message = 'No Gemini API key configured. Try Offline Demo or add a session key.') {
-    super(message);
-    this.name = 'MissingApiKeyError';
-  }
-}
-
-export class AnalysisRequestError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = 'AnalysisRequestError';
-  }
-}
-
-export interface AnalyzeResponse {
-  analysis: CrisisAnalysis;
-  meta: AnalysisMeta;
-}
-
 const responseCache = new LruCache<AnalyzeResponse>(10);
 const inFlightRequests = new Map<string, Promise<AnalyzeResponse>>();
 
@@ -35,21 +24,18 @@ export function clearGeminiClientState(): void {
   clearSessionGeminiKey();
 }
 
-function createTimeoutController(externalSignal?: AbortSignal): {
-  controller: AbortController;
-  cleanup: () => void;
-} {
-  const controller = new AbortController();
-  const onAbort = () => controller.abort();
-  externalSignal?.addEventListener('abort', onAbort, { once: true });
-  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-  return {
-    controller,
-    cleanup: () => {
-      clearTimeout(timer);
-      externalSignal?.removeEventListener('abort', onAbort);
-    },
-  };
+/**
+ * Checks `/api/health` to report whether a server-side GEMINI_API_KEY is active.
+ */
+export async function fetchGeminiHealth(): Promise<{ serverKeyConfigured: boolean }> {
+  try {
+    const res = await fetch('/api/health', { method: 'GET' });
+    if (!res.ok) return { serverKeyConfigured: false };
+    const data = (await res.json()) as { serverKeyConfigured?: unknown };
+    return { serverKeyConfigured: data.serverKeyConfigured === true };
+  } catch {
+    return { serverKeyConfigured: false };
+  }
 }
 
 async function executeAnalyzeCall(
@@ -81,17 +67,15 @@ async function executeAnalyzeCall(
     meta?: AnalysisMeta;
   };
 
-  if (res.status === 503 || res.status === 404 || body.error === 'API_KEY_MISSING') {
-    throw new MissingApiKeyError(body.message);
-  }
   if (!res.ok || !body.analysis || !body.meta) {
-    throw new AnalysisRequestError(
-      body.message ?? 'Could not reach crisis analysis service. Please try again.',
-    );
+    throwForAnalyzeError(res.status, body);
   }
 
   return {
-    analysis: validateCrisisAnalysisPayload(body.analysis),
+    analysis: validateCrisisAnalysisPayload(body.analysis, {
+      textOnly: input.images.length === 0 && !input.audio,
+      language: input.language,
+    }),
     meta: body.meta,
   };
 }
@@ -122,7 +106,7 @@ export async function analyzeCrisisReport(
     return existing;
   }
 
-  const { controller, cleanup } = createTimeoutController(options?.signal);
+  const { controller, cleanup } = createTimeoutController(REQUEST_TIMEOUT_MS, options?.signal);
   const promise = executeAnalyzeCall(input, controller.signal)
     .then((result) => {
       responseCache.set(cacheKey, result);

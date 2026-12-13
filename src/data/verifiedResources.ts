@@ -25,12 +25,12 @@ const SUPPORT_AND_NGO_RESOURCES: readonly VerifiedResource[] = [
   {
     key: 'elderline_14567',
     name: 'Elder Line (Senior Citizens)',
-    nameHi: 'एल्डर लाइन — वरिष्ठ नागरिक (14567)',
+    nameHi: 'एल्डर लाइन वरिष्ठ नागरिक (14567)',
     category: 'support',
     phone: '14567',
     description: 'National helpline for rescue, medical aid, and shelter for senior citizens.',
     descriptionHi: 'वरिष्ठ नागरिकों की देखभाल, बचाव और चिकित्सा मार्गदर्शन।',
-    availability: '8 AM – 8 PM',
+    availability: '8 AM to 8 PM',
   },
   {
     key: 'tele_manas_14416',

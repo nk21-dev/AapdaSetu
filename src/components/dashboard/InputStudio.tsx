@@ -38,7 +38,7 @@ interface InputStudioProps {
 }
 
 /**
- * Multimodal crisis input studio supporting typed text, pasted/dropped photos, voice, and GPS.
+ * Multimodal field intake card supporting text, pasted/dropped photos, voice, and GPS.
  */
 export function InputStudio(props: InputStudioProps) {
   const { language, text, location, images, mediaError, isAnalyzing, progressStage, voice } = props;
@@ -55,16 +55,24 @@ export function InputStudio(props: InputStudioProps) {
   return (
     <section
       aria-labelledby="input-studio-heading"
-      className="rounded-xl border border-[#E4E4E7] bg-white p-4 shadow-2xs sm:p-5"
+      className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs sm:p-6 dark:border-[#1E293B] dark:bg-[#0F1722]"
     >
-      <div className="flex items-center justify-between gap-2">
-        <h2 id="input-studio-heading" className="text-base font-bold text-[#18181B]">
-          {copy.inputStudioTitle}
-        </h2>
-        <span className="font-mono text-xs text-zinc-500">{text.length} / 5000</span>
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <h2
+            id="input-studio-heading"
+            className="text-base font-bold text-[#0F172A] dark:text-[#F8FAFC]"
+          >
+            {copy.inputStudioTitle}
+          </h2>
+          <p className="mt-0.5 text-xs text-[#475569] dark:text-[#CBD5E1]">{copy.emptyStateBody}</p>
+        </div>
+        <span className="shrink-0 font-mono text-xs text-[#475569] dark:text-[#CBD5E1]">
+          {text.length} / 5000
+        </span>
       </div>
 
-      <div className="mt-4 space-y-4">
+      <div className="mt-5 space-y-4">
         <DemoScenarioBar
           language={language}
           activeScenarioId={props.activeScenarioId}
@@ -83,7 +91,7 @@ export function InputStudio(props: InputStudioProps) {
             onPaste={handlePaste}
             onChange={(e) => props.onTextChange(e.target.value)}
             placeholder={copy.inputPlaceholder}
-            className="w-full rounded-lg border border-[#E4E4E7] bg-white p-3 text-sm leading-relaxed text-[#18181B] placeholder:text-zinc-500"
+            className="w-full rounded-xl border border-[#E2E8F0] bg-[#F7F8F6] p-3.5 text-sm leading-relaxed text-[#0F172A] placeholder:text-[#475569] focus:bg-white dark:border-[#1E293B] dark:bg-[#070D14] dark:text-[#F8FAFC] dark:placeholder:text-slate-400 dark:focus:bg-[#0F1722]"
           />
         </div>
 

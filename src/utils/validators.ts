@@ -6,12 +6,17 @@ import {
   VERIFIED_RESOURCE_KEYS,
   type CrisisAnalysis,
   type CrisisInput,
+  type Language,
   type VerifiedResourceKey,
 } from '../types/crisis';
 
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 const MAX_AUDIO_BYTES = 15 * 1024 * 1024;
 const ALLOWED_RESOURCE_KEY_SET = new Set<string>(VERIFIED_RESOURCE_KEYS);
+const UNVERIFIED_TEXT_NOTE_EN =
+  'Text-only report: headcount, injuries, location, and hazards are user-reported and unverified.';
+const UNVERIFIED_TEXT_NOTE_HI =
+  'केवल लिखित रिपोर्ट: संख्या, चोट, स्थान और खतरे उपयोगकर्ता द्वारा बताए गए हैं और सत्यापित नहीं हैं।';
 
 /**
  * Validates and normalizes user crisis input before sending to AI or backend.
@@ -40,6 +45,13 @@ export function isSafeHref(rawUrl: string): boolean {
 }
 
 /**
+ * Detects whether a location string includes browser GPS latitude/longitude coordinates.
+ */
+export function hasGpsCoordinates(locationText: string): boolean {
+  return /\b-?\d{1,2}\.\d{3,},\s*-?\d{1,3}\.\d{3,}\b/.test(locationText);
+}
+
+/**
  * Wraps untrusted user text in XML delimiter tags and escapes embedded tag lookalikes
  * to defend against prompt-injection attempts.
  */
@@ -52,9 +64,13 @@ export function wrapUntrustedUserText(text: string): string {
 }
 
 /**
- * Validates raw Gemini JSON output with Zod and strips any unverified resource keys.
+ * Validates raw Gemini JSON output with Zod, enforces text-only uncertainty notice,
+ * and drops any unverified resource keys.
  */
-export function validateCrisisAnalysisPayload(raw: unknown): CrisisAnalysis {
+export function validateCrisisAnalysisPayload(
+  raw: unknown,
+  options?: { textOnly?: boolean; language?: Language },
+): CrisisAnalysis {
   const parsed = CrisisAnalysisSchema.parse(raw);
   const verifiedKeys: VerifiedResourceKey[] = [];
   const seen = new Set<string>();
@@ -67,8 +83,21 @@ export function validateCrisisAnalysisPayload(raw: unknown): CrisisAnalysis {
     }
   }
 
+  let confidenceNote = parsed.confidenceNote;
+  if (options?.textOnly) {
+    const requiredNote =
+      options.language === 'hi' ? UNVERIFIED_TEXT_NOTE_HI : UNVERIFIED_TEXT_NOTE_EN;
+    if (
+      !confidenceNote.toLowerCase().includes('unverified') &&
+      !confidenceNote.includes('सत्यापित नहीं')
+    ) {
+      confidenceNote = `${requiredNote} ${confidenceNote}`.slice(0, 260);
+    }
+  }
+
   return {
     ...parsed,
+    confidenceNote,
     recommendedResourceKeys: verifiedKeys,
   };
 }

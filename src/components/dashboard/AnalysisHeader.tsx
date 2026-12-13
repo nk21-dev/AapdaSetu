@@ -1,7 +1,9 @@
-import { ShieldCheck, Volume2, VolumeX } from 'lucide-react';
+import { Volume2, VolumeX } from 'lucide-react';
 import type { RefObject } from 'react';
 import { useSpeechGuidance } from '../../hooks/useSpeechGuidance';
 import type { AnalysisMeta, CrisisAnalysis, Language, SeverityLevel } from '../../types/crisis';
+import { LanguageToggle } from '../layout/LanguageToggle';
+import { TriageTraceBox } from './TriageTraceBox';
 
 interface AnalysisHeaderProps {
   headingRef: RefObject<HTMLHeadingElement | null>;
@@ -12,14 +14,34 @@ interface AnalysisHeaderProps {
 }
 
 const SEVERITY_BADGE: Record<SeverityLevel, { code: string; label: string; style: string }> = {
-  critical: { code: 'P0', label: 'CRITICAL', style: 'border-red-300 bg-[#FEF2F2] text-[#B91C1C]' },
-  high: { code: 'P1', label: 'HIGH', style: 'border-amber-300 bg-[#FFFBEB] text-[#B45309]' },
-  moderate: { code: 'P2', label: 'MODERATE', style: 'border-blue-300 bg-[#EFF6FF] text-[#1D4ED8]' },
-  low: { code: 'P3', label: 'LOW', style: 'border-emerald-300 bg-[#ECFDF5] text-[#047857]' },
+  critical: {
+    code: 'P0',
+    label: 'CRITICAL',
+    style:
+      'border-red-300 bg-[#FEF2F2] text-[#B91C1C] dark:border-red-800 dark:bg-[#450A0A] dark:text-[#FCA5A5]',
+  },
+  high: {
+    code: 'P1',
+    label: 'HIGH',
+    style:
+      'border-amber-300 bg-[#FFFBEB] text-[#B45309] dark:border-amber-800 dark:bg-[#451A03] dark:text-[#FCD34D]',
+  },
+  moderate: {
+    code: 'P2',
+    label: 'MODERATE',
+    style:
+      'border-blue-300 bg-[#EFF6FF] text-[#1D4ED8] dark:border-blue-800 dark:bg-[#172554] dark:text-[#93C5FD]',
+  },
+  low: {
+    code: 'P3',
+    label: 'LOW',
+    style:
+      'border-emerald-300 bg-[#ECFDF5] text-[#047857] dark:border-emerald-800 dark:bg-[#064E3B] dark:text-[#6EE7B7]',
+  },
 };
 
 /**
- * Triage summary header with P0–P3 badge, transparency trace, and bilingual voice readout.
+ * Triage summary header with P0–P3 badge, honest AI triage tag, trace, and speech readout.
  */
 export function AnalysisHeader({
   headingRef,
@@ -37,28 +59,31 @@ export function AnalysisHeader({
       stop();
       return;
     }
-    const stepsText = analysis.actionSteps
-      .map((step, i) => `${i + 1}. ${step.instruction}`)
-      .join(' ');
+    const stepsText = analysis.actionSteps.map((s, i) => `${i + 1}. ${s.instruction}`).join(' ');
     speak(`${analysis.incidentTitle}. ${analysis.summary}. ${stepsText}`, language);
   };
 
   return (
-    <header className="rounded-xl border border-[#E4E4E7] bg-white p-4 shadow-2xs sm:p-5">
+    <header className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6 dark:border-slate-800 dark:bg-[#0F1722]">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <span
-            className={`rounded-md border px-2.5 py-1 font-mono text-xs font-bold ${badge.style}`}
+            className={`rounded-lg border px-2.5 py-1 font-mono text-xs font-bold ${badge.style}`}
           >
-            {badge.code} • {badge.label}
+            {badge.code} {badge.label}
           </span>
-          <span className="rounded-md border border-[#E4E4E7] bg-[#F7F6F2] px-2.5 py-1 font-mono text-xs font-semibold uppercase text-zinc-700">
+          <span className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+            {isHi
+              ? 'AI द्वारा सुझाई गई प्राथमिकता, आधिकारिक डिस्पैच स्थिति नहीं'
+              : 'AI-suggested triage priority, not an official dispatch status'}
+          </span>
+          <span className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-xs font-semibold uppercase text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
             {analysis.crisisCategory.replace('_', ' ')}
           </span>
           {meta.modalitiesUsed.map((mod) => (
             <span
               key={mod}
-              className="rounded bg-zinc-100 px-2 py-0.5 font-mono text-[11px] uppercase text-zinc-700"
+              className="rounded-md bg-[#EAF3F1] px-2 py-0.5 font-mono text-[11px] font-semibold uppercase text-[#0F766E] dark:bg-teal-900/50 dark:text-teal-300"
             >
               {mod}
             </span>
@@ -66,39 +91,17 @@ export function AnalysisHeader({
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="inline-flex rounded-lg border border-[#E4E4E7] bg-[#F7F6F2] p-0.5">
-            <button
-              type="button"
-              aria-pressed={language === 'en'}
-              onClick={() => onLanguageChange('en')}
-              className={`min-h-[36px] rounded px-2 text-xs font-semibold ${
-                language === 'en' ? 'bg-white text-[#18181B]' : 'text-zinc-600'
-              }`}
-            >
-              EN
-            </button>
-            <button
-              type="button"
-              aria-pressed={language === 'hi'}
-              onClick={() => onLanguageChange('hi')}
-              className={`min-h-[36px] rounded px-2 text-xs font-semibold ${
-                language === 'hi' ? 'bg-white text-[#18181B]' : 'text-zinc-600'
-              }`}
-            >
-              हिंदी
-            </button>
-          </div>
-
+          <LanguageToggle language={language} onLanguageChange={onLanguageChange} compact />
           {isSupported && (
             <button
               type="button"
               onClick={handleToggleSpeech}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#E4E4E7] bg-white px-3 text-xs font-semibold text-[#18181B] hover:bg-zinc-50"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-900 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
             >
               {isSpeaking ? (
-                <VolumeX className="h-4 w-4 text-[#B91C1C]" aria-hidden="true" />
+                <VolumeX className="h-4 w-4 text-red-600 dark:text-red-400" aria-hidden="true" />
               ) : (
-                <Volume2 className="h-4 w-4 text-[#047857]" aria-hidden="true" />
+                <Volume2 className="h-4 w-4 text-teal-700 dark:text-teal-400" aria-hidden="true" />
               )}
               {isSpeaking ? (isHi ? 'रोकें' : 'Stop Audio') : isHi ? 'सुनें' : 'Read Aloud'}
             </button>
@@ -109,30 +112,17 @@ export function AnalysisHeader({
       <h2
         ref={headingRef}
         tabIndex={-1}
-        className="mt-3 text-xl font-bold tracking-tight text-[#18181B] focus:outline-none"
+        className="mt-3 text-xl font-bold tracking-tight text-slate-900 focus:outline-none dark:text-slate-50"
       >
         {analysis.incidentTitle}
       </h2>
-      <p className="mt-2 text-sm leading-relaxed text-zinc-700">{analysis.summary}</p>
+      <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+        {analysis.summary}
+      </p>
 
-      <div className="mt-4 rounded-lg border border-[#E4E4E7] bg-[#F7F6F2] p-3">
-        <p className="text-xs font-bold text-[#18181B]">
-          {isHi ? 'यह प्राथमिकता कैसे तय की गई' : 'How This Was Triaged'}
-        </p>
-        <p className="mt-1 text-xs text-zinc-700">{analysis.confidenceNote}</p>
-        <div className="mt-2 flex flex-wrap items-center gap-3 font-mono text-[11px] text-zinc-600">
-          <span>Model: {meta.model}</span>
-          <span>Latency: {meta.latencyMs}ms</span>
-          <span>{meta.cacheHit ? 'Cache: HIT (0 tokens)' : 'Cache: LIVE'}</span>
-          {meta.isDemo && <span className="font-semibold text-[#047857]">OFFLINE DEMO</span>}
-          <span className="inline-flex items-center gap-1 font-sans font-semibold text-[#047857]">
-            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            {isHi ? 'सभी नंबर सत्यापित सूची से' : 'Numbers resolved from audited directory'}
-          </span>
-        </div>
-      </div>
+      <TriageTraceBox confidenceNote={analysis.confidenceNote} meta={meta} language={language} />
 
-      <p className="mt-3 text-xs text-zinc-600">
+      <p className="mt-3 text-xs text-slate-600 dark:text-slate-300">
         {isHi
           ? 'सहायक मार्गदर्शन: गंभीर खतरे में पहले 112 पर कॉल करें।'
           : 'Decision-support guide only. In immediate danger, call 112 first.'}

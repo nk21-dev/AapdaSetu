@@ -40,31 +40,38 @@ export function ActionPlanner({
                 type="button"
                 aria-pressed={step.completed}
                 onClick={() => onToggleStep(step.id)}
-                className={`flex min-h-[52px] w-full items-start gap-3 rounded-lg border p-3 text-left transition-colors ${
+                className={`flex min-h-[52px] w-full items-start gap-3 rounded-xl border p-3.5 text-left transition-colors ${
                   step.completed
-                    ? 'border-emerald-200 bg-[#ECFDF5]'
-                    : 'border-[#E4E4E7] bg-white hover:bg-[#F7F6F2]'
+                    ? 'border-emerald-200 bg-[#ECFDF5] dark:border-emerald-800 dark:bg-[#064E3B]/50'
+                    : 'border-[#E2E8F0] bg-[#F7F8F6] hover:bg-[#EAF3F1]/50 dark:border-[#1E293B] dark:bg-[#070D14] dark:hover:bg-slate-800'
                 }`}
               >
                 {step.completed ? (
                   <CheckSquare
-                    className="mt-0.5 h-5 w-5 shrink-0 text-[#047857]"
+                    className="mt-0.5 h-5 w-5 shrink-0 text-[#047857] dark:text-[#6EE7B7]"
                     aria-hidden="true"
                   />
                 ) : (
-                  <Square className="mt-0.5 h-5 w-5 shrink-0 text-zinc-500" aria-hidden="true" />
+                  <Square
+                    className="mt-0.5 h-5 w-5 shrink-0 text-[#475569] dark:text-slate-400"
+                    aria-hidden="true"
+                  />
                 )}
                 <span className="flex-1">
                   <span
                     className={`block text-sm font-semibold ${
-                      step.completed ? 'text-zinc-600 line-through' : 'text-[#18181B]'
+                      step.completed
+                        ? 'text-[#475569] line-through dark:text-slate-400'
+                        : 'text-[#0F172A] dark:text-[#F8FAFC]'
                     }`}
                   >
                     {step.instruction}
                   </span>
-                  <span className="mt-1 block text-xs text-zinc-600">{step.rationale}</span>
+                  <span className="mt-1 block text-xs text-[#475569] dark:text-[#CBD5E1]">
+                    {step.rationale}
+                  </span>
                 </span>
-                <span className="shrink-0 rounded bg-zinc-100 px-2 py-0.5 font-mono text-[11px] font-medium text-zinc-700">
+                <span className="shrink-0 rounded-md bg-white px-2 py-0.5 font-mono text-[11px] font-medium text-[#475569] ring-1 ring-[#E2E8F0] dark:bg-[#0F1722] dark:text-[#CBD5E1] dark:ring-[#1E293B]">
                   {step.timeframe}
                 </span>
               </button>
@@ -78,13 +85,16 @@ export function ActionPlanner({
   return (
     <section
       aria-labelledby="action-planner-heading"
-      className="rounded-xl border border-[#E4E4E7] bg-white p-4 shadow-2xs sm:p-5"
+      className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs sm:p-6 dark:border-[#1E293B] dark:bg-[#0F1722]"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="action-planner-heading" className="text-base font-bold text-[#18181B]">
+        <h2
+          id="action-planner-heading"
+          className="text-base font-bold text-[#0F172A] dark:text-[#F8FAFC]"
+        >
           {copy.actionPlanTitle}
         </h2>
-        <span className="font-mono text-xs font-semibold text-[#047857]">
+        <span className="font-mono text-xs font-bold text-[#0F766E] dark:text-[#14B8A6]">
           {completedCount}/{steps.length} ({pct}%)
         </span>
       </div>
@@ -95,31 +105,34 @@ export function ActionPlanner({
         aria-valuemin={0}
         aria-valuemax={100}
         aria-label="Action plan completion"
-        className="mt-2 h-2 w-full overflow-hidden rounded-full bg-zinc-100"
+        className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-[#EAF3F1] dark:bg-slate-800"
       >
-        <div className="h-full bg-[#047857] transition-all" style={{ width: `${pct}%` }} />
+        <div
+          className="h-full bg-[#0F766E] transition-all dark:bg-[#14B8A6]"
+          style={{ width: `${pct}%` }}
+        />
       </div>
 
-      <div className="mt-4 space-y-5">
+      <div className="mt-5 space-y-5">
         {renderGroup(
-          isHi ? 'सबसे पहले करें (0–5 मिनट)' : 'Do First (0–5 min)',
+          isHi ? 'सबसे पहले करें (0 से 5 मिनट)' : 'Do First (0 to 5 min)',
           immediateSteps,
-          'text-[#B91C1C]',
+          'text-[#DC2626] dark:text-[#FCA5A5]',
         )}
         {renderGroup(
-          isHi ? 'अगले कदम (5–30 मिनट)' : 'Next Steps (5–30 min)',
+          isHi ? 'अगले कदम (5 से 30 मिनट)' : 'Next Steps (5 to 30 min)',
           nextSteps,
-          'text-[#1D4ED8]',
+          'text-[#1D4ED8] dark:text-[#93C5FD]',
         )}
       </div>
 
       {safetyWarnings.length > 0 && (
-        <div className="mt-5 rounded-lg border border-red-200 bg-[#FEF2F2] p-3.5">
-          <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#B91C1C]">
+        <div className="mt-5 rounded-xl border border-red-200 bg-[#FEF2F2] p-3.5 dark:border-red-800 dark:bg-[#450A0A]/70">
+          <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#DC2626] dark:text-[#FCA5A5]">
             <ShieldAlert className="h-4 w-4" aria-hidden="true" />
             {isHi ? 'यह बिल्कुल न करें (Do Not Do)' : 'Do Not Do'}
           </h3>
-          <ul className="mt-2 list-disc space-y-1 pl-4 text-xs font-medium text-[#18181B]">
+          <ul className="mt-2 list-disc space-y-1 pl-4 text-xs font-medium text-[#0F172A] dark:text-[#F8FAFC]">
             {safetyWarnings.map((warning, i) => (
               <li key={i}>{warning}</li>
             ))}

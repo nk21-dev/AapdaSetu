@@ -10,6 +10,8 @@ interface SettingsModalProps {
   language: Language;
   selectedModel: GeminiModelId;
   onModelChange: (model: GeminiModelId) => void;
+  serverKeyConfigured: boolean;
+  onKeyUpdated: () => void;
   onPreviewOfflineDemo: () => void;
 }
 
@@ -22,6 +24,8 @@ export function SettingsModal({
   language,
   selectedModel,
   onModelChange,
+  serverKeyConfigured,
+  onKeyUpdated,
   onPreviewOfflineDemo,
 }: SettingsModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -31,30 +35,37 @@ export function SettingsModal({
   const isHi = language === 'hi';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/50 p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 p-4">
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="settings-title"
-        className="w-full max-w-md rounded-xl border border-[#E4E4E7] bg-white p-6 shadow-xl"
+        className="w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xl dark:border-[#1E293B] dark:bg-[#0F1722]"
       >
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 id="settings-title" className="text-lg font-bold text-[#18181B]">
+            <h2
+              id="settings-title"
+              className="text-lg font-bold text-[#0F172A] dark:text-[#F8FAFC]"
+            >
               {isHi ? 'Gemini API और मॉडल सेटिंग्स' : 'Gemini Model & Session Settings'}
             </h2>
-            <p className="mt-1 text-xs text-zinc-600">
-              {isHi
-                ? 'Vercel पर सर्वर-साइड GEMINI_API_KEY उपयोग होता है।'
-                : 'On Vercel, calls use the server-side GEMINI_API_KEY automatically.'}
+            <p className="mt-1 text-xs text-[#475569] dark:text-[#CBD5E1]">
+              {serverKeyConfigured
+                ? isHi
+                  ? 'सर्वर GEMINI_API_KEY सक्रिय है। नीचे की कुंजी वैकल्पिक ओवरराइड है।'
+                  : 'Server GEMINI_API_KEY is active. Any key below acts as an optional override.'
+                : isHi
+                  ? 'सर्वर कुंजी सेट नहीं है। लोकल टेस्टिंग के लिए सत्र कुंजी जोड़ें या डेमो देखें।'
+                  : 'Server key is not configured. Add a session key below or preview the sample output.'}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label={isHi ? 'सेटिंग्स बंद करें' : 'Close settings'}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-zinc-600 hover:bg-zinc-100"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -64,19 +75,20 @@ export function SettingsModal({
           language={language}
           selectedModel={selectedModel}
           onModelChange={onModelChange}
+          onKeyUpdated={onKeyUpdated}
         />
 
-        <div className="mt-5 border-t border-[#E4E4E7] pt-4">
+        <div className="mt-5 border-t border-[#E2E8F0] pt-4 dark:border-[#1E293B]">
           <button
             type="button"
             onClick={() => {
               onPreviewOfflineDemo();
               onClose();
             }}
-            className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-[#047857] bg-[#ECFDF5] px-4 text-sm font-semibold text-[#047857] hover:bg-emerald-100"
+            className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-900 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
           >
-            <Sparkles className="h-4 w-4" aria-hidden="true" />
-            {isHi ? 'ऑफ़लाइन सैंपल परिणाम देखें' : 'Preview Sample Offline Output'}
+            <Sparkles className="h-4 w-4 text-[#0F766E] dark:text-[#14B8A6]" aria-hidden="true" />
+            {isHi ? 'उदाहरण परिणाम देखें' : 'Try Sample Output'}
           </button>
         </div>
       </div>

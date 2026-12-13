@@ -3,13 +3,13 @@ import { VERIFIED_RESOURCE_KEYS, type VerifiedResourceKey } from './resourceKeys
 
 export { VERIFIED_RESOURCE_KEYS, type VerifiedResourceKey };
 
-export const LANGUAGE_VALUES = ['en', 'hi'] as const;
+const LANGUAGE_VALUES = ['en', 'hi'] as const;
 export type Language = (typeof LANGUAGE_VALUES)[number];
 
-export const SEVERITY_VALUES = ['critical', 'high', 'moderate', 'low'] as const;
+const SEVERITY_VALUES = ['critical', 'high', 'moderate', 'low'] as const;
 export type SeverityLevel = (typeof SEVERITY_VALUES)[number];
 
-export const CRISIS_CATEGORY_VALUES = [
+const CRISIS_CATEGORY_VALUES = [
   'flood',
   'medical',
   'fire',
@@ -20,7 +20,6 @@ export const CRISIS_CATEGORY_VALUES = [
   'disaster',
   'other',
 ] as const;
-export type CrisisCategory = (typeof CRISIS_CATEGORY_VALUES)[number];
 
 export const ALLOWED_IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 export const ALLOWED_AUDIO_MIME_TYPES = [
@@ -31,7 +30,7 @@ export const ALLOWED_AUDIO_MIME_TYPES = [
   'audio/ogg',
 ] as const;
 
-export const ImageAttachmentSchema = z.object({
+const ImageAttachmentSchema = z.object({
   mimeType: z.enum(ALLOWED_IMAGE_MIME_TYPES),
   base64Data: z.string().min(1).max(14_000_000),
   name: z.string().min(1).max(120),
@@ -43,7 +42,7 @@ export const ImageAttachmentSchema = z.object({
 });
 export type ImageAttachment = z.infer<typeof ImageAttachmentSchema>;
 
-export const AudioAttachmentSchema = z.object({
+const AudioAttachmentSchema = z.object({
   mimeType: z.enum(ALLOWED_AUDIO_MIME_TYPES),
   base64Data: z.string().min(1).max(21_000_000),
   durationSeconds: z.number().min(0).max(600),
@@ -73,7 +72,7 @@ export const CrisisInputSchema = z
   );
 export type CrisisInput = z.infer<typeof CrisisInputSchema>;
 
-export const ActionStepSchema = z.object({
+const ActionStepSchema = z.object({
   id: z.string().min(1).max(64),
   priority: z.enum(['immediate', 'next', 'prepare']),
   instruction: z.string().min(1).max(400),

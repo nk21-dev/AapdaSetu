@@ -1,12 +1,14 @@
 import { GoogleGenAI } from '@google/genai';
 import type { AnalysisMeta, CrisisAnalysis, CrisisInput } from '../types/crisis';
 import {
-  buildGeminiRequestParts,
-  buildSystemInstruction,
-  CRISIS_RESPONSE_SCHEMA,
   FALLBACK_GEMINI_MODEL,
   GEMINI_SAFETY_SETTINGS,
   PRIMARY_GEMINI_MODEL,
+} from './geminiSafety';
+import {
+  buildGeminiRequestParts,
+  buildSystemInstruction,
+  CRISIS_RESPONSE_SCHEMA,
 } from './promptBuilder';
 import { validateCrisisAnalysisPayload } from './validators';
 
@@ -63,6 +65,7 @@ export async function runGeminiTriage(params: {
           responseSchema: CRISIS_RESPONSE_SCHEMA,
           safetySettings: GEMINI_SAFETY_SETTINGS,
           temperature: 0.2,
+          maxOutputTokens: 2048,
           abortSignal: signal,
         },
       });
@@ -71,7 +74,11 @@ export async function runGeminiTriage(params: {
         throw new Error('Empty response received from Gemini.');
       }
       const parsedJson: unknown = JSON.parse(rawText);
-      const analysis = validateCrisisAnalysisPayload(parsedJson);
+      const textOnly = input.images.length === 0 && !input.audio;
+      const analysis = validateCrisisAnalysisPayload(parsedJson, {
+        textOnly,
+        language: input.language,
+      });
       return {
         analysis,
         meta: {

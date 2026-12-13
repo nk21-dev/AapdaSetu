@@ -1,5 +1,5 @@
 import { Mic, Square, Trash2, Upload } from 'lucide-react';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import type { AudioAttachment, Language } from '../../types/crisis';
 import { encodeAudioToAttachment } from '../../utils/imageProcessor';
 
@@ -17,7 +17,7 @@ interface VoiceRecorderBarProps {
 }
 
 /**
- * Live voice recording bar with audio file fallback and accessible status indicators.
+ * Live voice recording bar with audio file fallback and accessible error feedback.
  */
 export function VoiceRecorderBar({
   language,
@@ -32,28 +32,32 @@ export function VoiceRecorderBar({
   onUploadAudio,
 }: VoiceRecorderBarProps) {
   const fileRef = useRef<HTMLInputElement>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const isHi = language === 'hi';
 
   const handleAudioFile = async (file: File | undefined) => {
     if (!file) return;
+    setUploadError(null);
     try {
       const attachment = await encodeAudioToAttachment(file, 0, file.name);
       const url = URL.createObjectURL(file);
       onUploadAudio(attachment, url);
-    } catch {
-      // Handled smoothly by voice input validator
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : 'Unable to attach audio file.');
     }
   };
 
+  const activeError = uploadError ?? error;
+
   return (
-    <div className="space-y-2 rounded-lg border border-[#E4E4E7] bg-[#F7F6F2] p-3">
+    <div className="space-y-2 rounded-xl border border-[#E2E8F0] bg-[#F7F8F6] p-3 dark:border-[#1E293B] dark:bg-[#070D14]">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {isRecording ? (
             <button
               type="button"
               onClick={onStop}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[#B91C1C] px-3 text-xs font-semibold text-white hover:bg-red-800"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#DC2626] px-3 text-xs font-semibold text-white hover:bg-red-700"
             >
               <Square className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
               {isHi ? 'रिकॉर्डिंग रोकें' : 'Stop Recording'}
@@ -61,10 +65,13 @@ export function VoiceRecorderBar({
           ) : (
             <button
               type="button"
-              onClick={() => void onStart()}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-white px-3 text-xs font-semibold text-[#18181B] ring-1 ring-[#E4E4E7] hover:bg-zinc-50"
+              onClick={() => {
+                setUploadError(null);
+                void onStart();
+              }}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-900 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
             >
-              <Mic className="h-4 w-4 text-[#B91C1C]" aria-hidden="true" />
+              <Mic className="h-4 w-4 text-[#DC2626] dark:text-[#FCA5A5]" aria-hidden="true" />
               {isHi ? 'आवाज़ रिकॉर्ड करें' : 'Record Voice Note'}
             </button>
           )}
@@ -82,7 +89,7 @@ export function VoiceRecorderBar({
           />
           <label
             htmlFor="crisis-audio-input"
-            className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-md bg-white px-3 text-xs font-medium text-zinc-700 ring-1 ring-[#E4E4E7] hover:bg-zinc-50"
+            className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-900 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
           >
             <Upload className="h-3.5 w-3.5" aria-hidden="true" />
             {isHi ? 'ऑडियो अपलोड' : 'Upload Audio'}
@@ -92,16 +99,16 @@ export function VoiceRecorderBar({
         {(isRecording || audioAttachment) && (
           <span
             aria-live="polite"
-            className="rounded bg-white px-2 py-1 font-mono text-xs font-semibold text-[#18181B] ring-1 ring-[#E4E4E7]"
+            className="rounded-md bg-white px-2 py-1 font-mono text-xs font-semibold text-[#0F172A] ring-1 ring-[#E2E8F0] dark:bg-[#0F1722] dark:text-[#F8FAFC] dark:ring-[#1E293B]"
           >
             {isRecording ? `REC ${formattedDuration}` : `AUDIO ${formattedDuration}`}
           </span>
         )}
       </div>
 
-      {error && (
-        <p role="alert" className="text-xs font-medium text-[#B91C1C]">
-          {error}
+      {activeError && (
+        <p role="alert" className="text-xs font-medium text-[#B91C1C] dark:text-[#FCA5A5]">
+          {activeError}
         </p>
       )}
 
@@ -115,9 +122,12 @@ export function VoiceRecorderBar({
           />
           <button
             type="button"
-            onClick={onClear}
+            onClick={() => {
+              setUploadError(null);
+              onClear();
+            }}
             aria-label={isHi ? 'ऑडियो हटाएं' : 'Remove voice note'}
-            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md border border-[#E4E4E7] bg-white text-zinc-700 hover:bg-red-50 hover:text-[#B91C1C]"
+            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-red-50 hover:text-red-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-red-950 dark:hover:text-red-400"
           >
             <Trash2 className="h-4 w-4" aria-hidden="true" />
           </button>

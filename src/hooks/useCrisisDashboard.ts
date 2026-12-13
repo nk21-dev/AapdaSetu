@@ -133,6 +133,7 @@ export function useCrisisDashboard({
     analysis,
     meta,
     isAnalyzing: runner.isAnalyzing,
+    loadingStageIndex: runner.loadingStageIndex,
     progressStage: runner.progressStage,
     errorBanner: runner.errorBanner,
     needsKeyHint: runner.needsKeyHint,

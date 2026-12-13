@@ -2,7 +2,7 @@ import type { AudioAttachment, ImageAttachment } from '../types/crisis';
 import { ALLOWED_AUDIO_MIME_TYPES } from '../types/crisis';
 import { validateMediaFile } from './validators';
 
-const MAX_IMAGE_DIMENSION = 1280;
+const MAX_IMAGE_DIMENSION = 1024;
 const JPEG_QUALITY = 0.78;
 
 function loadImageElement(file: File): Promise<HTMLImageElement> {
@@ -40,7 +40,7 @@ function readBlobAsBase64(blob: Blob): Promise<string> {
 
 /**
  * Validates and compresses an image file via HTML5 Canvas before base64 encoding.
- * Scales images wider or taller than 1280px down to save bandwidth and API tokens.
+ * Scales images wider or taller than 1024px down to save bandwidth and API tokens.
  */
 export async function compressImageToAttachment(file: File): Promise<ImageAttachment> {
   const check = validateMediaFile(file, 'image');

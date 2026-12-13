@@ -1,125 +1,88 @@
-import { History, Settings, ShieldCheck } from 'lucide-react';
+import { Activity, History, Moon, Settings, Shield, Sun } from 'lucide-react';
 import { getUiCopy } from '../../data/i18n';
-import type { AppRoute } from '../../hooks/useAppRoute';
+import type { ThemeMode } from '../../hooks/useTheme';
 import type { Language } from '../../types/crisis';
+import { LanguageToggle } from './LanguageToggle';
 
 interface NavbarProps {
-  route: AppRoute;
-  onNavigate: (route: AppRoute) => void;
   language: Language;
   onLanguageChange: (language: Language) => void;
+  theme: ThemeMode;
+  onToggleTheme: () => void;
   historyCount: number;
   onOpenHistory: () => void;
   onOpenSettings: () => void;
 }
 
 /**
- * Top civic dispatch navigation bar with skip-to-content link, route tabs, and EN/HI toggle.
+ * Clean top dispatch navigation bar with Rescue Teal shield-pulse mark and controls.
  */
 export function Navbar({
-  route,
-  onNavigate,
   language,
   onLanguageChange,
+  theme,
+  onToggleTheme,
   historyCount,
   onOpenHistory,
   onOpenSettings,
 }: NavbarProps) {
   const copy = getUiCopy(language);
+  const isDark = theme === 'dark';
 
   return (
-    <header className="no-print sticky top-0 z-30 border-b border-[#E4E4E7] bg-white/95 backdrop-blur">
+    <header className="no-print sticky top-0 z-30 border-b border-[#E2E8F0] bg-white/95 backdrop-blur dark:border-[#1E293B] dark:bg-[#0F1722]/95">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:bg-[#047857] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:bg-[#0F766E] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
       >
         {copy.skipToMain}
       </a>
 
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => onNavigate('/')}
-            className="flex min-h-[44px] items-center gap-2.5 rounded-lg text-left"
-          >
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#047857] text-white">
-              <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+          <span className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#0F766E] to-[#0D9488] text-white shadow-xs">
+            <Shield className="h-5 w-5" aria-hidden="true" />
+            <Activity className="absolute h-2.5 w-2.5 text-white" aria-hidden="true" />
+          </span>
+          <div>
+            <span className="block text-base font-extrabold tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
+              {copy.brandName}
             </span>
-            <span>
-              <span className="block text-base font-bold leading-tight text-[#18181B]">
-                {copy.brandName}
-              </span>
-              <span className="block text-xs font-medium text-zinc-600">{copy.brandTagline}</span>
+            <span className="block text-xs font-medium text-[#475569] dark:text-[#CBD5E1]">
+              {copy.brandTagline}
             </span>
-          </button>
-
-          <nav
-            aria-label="Primary navigation"
-            className="hidden items-center gap-1 sm:flex sm:pl-4"
-          >
-            <button
-              type="button"
-              onClick={() => onNavigate('/')}
-              aria-current={route === '/' ? 'page' : undefined}
-              className={`min-h-[40px] rounded-md px-3 text-sm font-semibold transition-colors ${
-                route === '/' ? 'bg-zinc-900 text-white' : 'text-zinc-700 hover:bg-zinc-100'
-              }`}
-            >
-              {copy.navHome}
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('/dashboard')}
-              aria-current={route === '/dashboard' ? 'page' : undefined}
-              className={`min-h-[40px] rounded-md px-3 text-sm font-semibold transition-colors ${
-                route === '/dashboard'
-                  ? 'bg-zinc-900 text-white'
-                  : 'text-zinc-700 hover:bg-zinc-100'
-              }`}
-            >
-              {copy.navDashboard}
-            </button>
-          </nav>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <div
-            role="group"
-            aria-label="Language switch"
-            className="inline-flex rounded-lg border border-[#E4E4E7] bg-[#F7F6F2] p-0.5"
+        <nav
+          aria-label="Dashboard controls"
+          className="flex flex-wrap items-center gap-1.5 sm:gap-2"
+        >
+          <LanguageToggle language={language} onLanguageChange={onLanguageChange} />
+
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-pressed={isDark}
+            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-900 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
           >
-            <button
-              type="button"
-              aria-pressed={language === 'en'}
-              onClick={() => onLanguageChange('en')}
-              className={`min-h-[38px] rounded-md px-2.5 text-xs font-semibold ${
-                language === 'en' ? 'bg-white text-[#18181B] shadow-xs' : 'text-zinc-700'
-              }`}
-            >
-              EN
-            </button>
-            <button
-              type="button"
-              aria-pressed={language === 'hi'}
-              onClick={() => onLanguageChange('hi')}
-              className={`min-h-[38px] rounded-md px-2.5 text-xs font-semibold ${
-                language === 'hi' ? 'bg-white text-[#18181B] shadow-xs' : 'text-zinc-700'
-              }`}
-            >
-              हिंदी
-            </button>
-          </div>
+            {isDark ? (
+              <Sun className="h-4 w-4 text-teal-400" aria-hidden="true" />
+            ) : (
+              <Moon className="h-4 w-4 text-slate-600" aria-hidden="true" />
+            )}
+          </button>
 
           <button
             type="button"
             onClick={onOpenHistory}
             aria-label={`${copy.historyTitle} (${historyCount})`}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#E4E4E7] bg-white px-3 text-sm font-medium text-[#18181B] hover:bg-zinc-50"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-900 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
           >
-            <History className="h-4 w-4 text-zinc-700" aria-hidden="true" />
-            <span className="hidden md:inline">{copy.historyTitle}</span>
-            <span className="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-xs font-semibold text-zinc-800">
+            <History className="h-4 w-4 text-slate-600 dark:text-slate-300" aria-hidden="true" />
+            <span className="hidden sm:inline">{copy.historyTitle}</span>
+            <span className="rounded-md bg-[#EAF3F1] px-1.5 py-0.5 font-mono text-xs font-bold text-[#0F766E] dark:bg-teal-900/60 dark:text-teal-300">
               {historyCount}
             </span>
           </button>
@@ -128,12 +91,12 @@ export function Navbar({
             type="button"
             onClick={onOpenSettings}
             aria-label={copy.navSettings}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#E4E4E7] bg-white px-3 text-sm font-medium text-[#18181B] hover:bg-zinc-50"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-900 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
           >
-            <Settings className="h-4 w-4 text-zinc-700" aria-hidden="true" />
-            <span className="hidden md:inline">{copy.navSettings}</span>
+            <Settings className="h-4 w-4 text-slate-600 dark:text-slate-300" aria-hidden="true" />
+            <span className="hidden sm:inline">{copy.navSettings}</span>
           </button>
-        </div>
+        </nav>
       </div>
     </header>
   );
